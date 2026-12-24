@@ -2,6 +2,8 @@
 
 The outreach part of ContentStudio, a set of three services for small-business marketing. It keeps a list of leads, drafts first messages and replies, asks a person to approve them, and sends the approved ones. It also records which social post a lead came from.
 
+The other two: the [content factory](https://github.com/p-j-code/contentstudio-factory), which makes the content, and the [social poster](https://github.com/p-j-code/contentstudio-poster), which publishes it.
+
 The sample setup is a made-up company, "Acme", selling software to independent bakeries in Pune. All names, prices, messages and contacts in this repository are invented.
 
 > **It is safe to clone and run.** As shipped it uses canned AI replies, sends nothing, and needs no paid account. See [docs/safety.md](docs/safety.md) before you change that.
