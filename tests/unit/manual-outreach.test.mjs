@@ -50,6 +50,10 @@ const { parseWhen } = await import('../../dist/telegram/commands/manual.js');
 const { suggestOwnerForStage, stagesWithOpinion } = await import('../../dist/manual/stage-policy.js');
 const { runQuestionAction } = await import('../../dist/manual/question-actions.js');
 
+// The dedupe tests rely on LeadTask's unique index. Newer MongoDB versions take a
+// second or two to build it, so wait for it instead of racing it.
+await LeadTask.init();
+
 const BRAND = 'acme';
 const ACTOR = { kind: 'web', id: 'alex', label: 'ops:alex' };
 

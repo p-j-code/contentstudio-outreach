@@ -37,8 +37,9 @@ process.env.TELEGRAM_ALLOWED_CHAT_IDS ||= '1';
 process.env.AI_PROVIDER_MODE ||= 'mock';
 process.env.AGENT_ENV ||= 'local';
 process.env.DRY_RUN ||= 'true';
-// Deliberately DO NOT set DISABLE_QUEUE — this test needs the real
-// enqueueChecked() Redis path.
+// This test needs the real enqueueChecked() Redis path, so clear DISABLE_QUEUE
+// in case the environment sets it, as CI does.
+delete process.env.DISABLE_QUEUE;
 
 const { enqueueChecked, getQueueByName, closeQueues } = await import('../../dist/jobs/queue.js');
 const { closeRedis } = await import('../../dist/jobs/connection.js');

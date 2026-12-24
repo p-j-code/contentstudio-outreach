@@ -64,7 +64,7 @@
   },
   "config": {
     "mongodbMemoryServer": {
-      "version": "4.4.29",
+      "version": "8.0.13",
       "downloadDir": ".cache/mongodb-memory-server"
     }
   }
