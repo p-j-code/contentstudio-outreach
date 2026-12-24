@@ -1,0 +1,834 @@
+# ============================================================
+# ContentStudio Outreach Agent — Master Config
+# Sample values for an invented company. Edits hot-reload.
+# Defaults are the safe ones: a person approves every message.
+# ============================================================
+
+identity:
+  brand_name: Acme
+  brand_slug: acme   # lowercase slug; default for the `brand` field
+  founder_name: Alex
+  default_persona: brand_team
+  signature_brand: "— Team Acme"
+  signature_founder: "— Alex, Founder, Acme"
+
+icp:
+  geo_priority:
+    - Pune-Kothrud
+    - Pune-Baner
+    - Pune-Aundh
+    - Pune-Wakad
+    - Pune-Market-Road
+    - Pune-others
+    - Nashik
+    - Surat
+    - Ahmedabad
+    - Tier2-others
+  signals_positive:
+    - active_instagram
+    - product_posting_2x_week
+    - celebration_cakes_visible
+    - festival_campaigns
+  signals_negative:
+    - online_only
+    - non_bakery_primary
+    - wholesale_only
+
+volume:
+  daily_lead_intake_cap: 50
+  weekly_intake_cap: 280
+
+scoring:
+  variant_score:
+    weights:
+      open_rate: 0.15
+      reply_rate: 0.20
+      positive_sentiment_rate: 0.20
+      demo_booked_rate: 0.30
+      close_rate: 0.15
+    min_sample_size: 20
+    retirement_loss_margin: 0.15
+    retirement_after_samples: 50
+  bandit:
+    exploit_ratio: 0.80
+    explore_ratio: 0.20
+  deal_weight:
+    cold: 5
+    touched: 15
+    engaged: 30
+    demo_booked: 55
+    demo_done: 70
+    negotiating: 85
+    verbal_yes: 95
+  # ------------------------------------------------------------
+  # Discovery-provider leaderboard (see /discovery-rank command)
+  # Each weight is normalized to sum=1 at read-time, so magnitudes are
+  # comparative, not absolute. Tune these once you have ≥30 days of data.
+  #
+  # cost        — cost per tier-A lead (falls back to per-new-lead pre-A)
+  # quality     — average ICP score of new leads from this source
+  # volume      — new leads created (normalized vs best provider)
+  # engagement  — reply rate (lead moved past 'cold')
+  # conversion  — close rate (won; demo_rate proxy pre-first-close)
+  # ------------------------------------------------------------
+  discovery_ranking:
+    weights:
+      cost: 0.40
+      quality: 0.30
+      volume: 0.10
+      engagement: 0.15
+      conversion: 0.05
+    window_days_default: 30
+  sequence_ranking:
+    weights:
+      reply: 0.20
+      advance: 0.20
+      demo: 0.25
+      won: 0.30
+      efficiency: 0.05   # 1/(1+avg_touches_to_reply)
+  # Conversation-quality composite weights. All 6 keys are optional —
+  # omit any to use the code default. Keys must be a subset of the 6 dimensions
+  # listed below. Unknown keys (e.g. open_rate from variant_score) throw at
+  # score-time so typos fail loud.
+  #
+  # conversation_quality:
+  #   weights:
+  #     outcome_score: 0.30
+  #     engagement_score: 0.20
+  #     sentiment_arc: 0.15
+  #     progress_velocity: 0.15
+  #     cost_efficiency: 0.10
+  #     message_quality: 0.10
+
+kb:
+  semantic_match_threshold: 0.78
+  ai_fallback_threshold: 0.78
+  promote_to_kb_after_uses: 5
+  # Layer 3 semantic match — single embedding call (≤₹0.001 per inbound),
+  # catches Hinglish paraphrases that exact + word-boundary missed.
+  # Toggle off here to skip the layer entirely and let inbounds fall straight to planner.
+  semantic_match:
+    enabled: true
+    precompute_on_startup: true
+
+ai:
+  primary_provider: anthropic
+  models:
+    opener_generation: claude-sonnet-4-5-20250929
+    conversation: claude-sonnet-4-5-20250929
+    intent_classification: claude-haiku-4-5-20251001
+    sentiment: claude-haiku-4-5-20251001
+    # cheap Haiku claim-extraction for grounding-check
+    # (~₹0.05/AI-draft). Falls back to `conversation` (Sonnet) if omitted — keep
+    # this Haiku so the grounding gate stays cheap.
+    grounding_extraction: claude-haiku-4-5-20251001
+    # cheap Haiku LLM-as-judge copy-quality scorer, same
+    # cost profile as grounding_extraction. Falls back to `conversation` if omitted.
+    copy_quality_judge: claude-haiku-4-5-20251001
+    # parse Vapi's end-of-call report into the
+    # Zod CallOutcome. Cheap Haiku — the live voice turn loop runs on Vapi's own
+    # (static, cacheable) assistant prompt, so most voice AI cost is NOT here; this
+    # is one small post-call extraction. Falls back to `conversation` if omitted.
+    voice_outcome_extraction: claude-haiku-4-5-20251001
+    # LLM-as-judge scorer for a voice-call transcript, mirroring
+    # copy_quality_judge's cost profile exactly. Falls back to `conversation` if omitted.
+    voice_transcript_judge: claude-haiku-4-5-20251001
+    enrichment_summary: gemini-2.5-flash
+    # small extraction pass over text already gathered by web_research and
+    # website_profile
+    llm_signal_extraction: gemini-2.5-flash
+    # approval-card Redraft/Persona regeneration —
+    # Sonnet-tier, same as `conversation`. Falls back to `conversation` if
+    # omitted, so this line is explicit-for-clarity, not load-bearing.
+    draft_regeneration: claude-sonnet-4-5-20250929
+  fallback_chain:
+    - anthropic
+    - openai
+    - google
+  cost_ceiling_inr_per_day: 800
+  alert_at_pct: 80
+  # Cost model. Rates are USD per 1M tokens; usd_to_inr converts to ₹.
+  # These mirror the previous in-code defaults — edit here when billing changes.
+  pricing:
+    usd_to_inr: 84
+    models:
+      sonnet: { input: 3,     output: 15,   cache_read: 0.3,    cache_write: 3.75 }
+      haiku:  { input: 0.25,  output: 1.25, cache_read: 0.025,  cache_write: 0.3125 }
+      opus:   { input: 15,    output: 75,   cache_read: 1.5,    cache_write: 18.75 }
+      gpt-4:  { input: 5,     output: 15 }
+      gpt:    { input: 0.5,   output: 1.5 }
+      flash:  { input: 0.075, output: 0.30 }
+      pro:    { input: 1.25,  output: 5.00 }
+  # Provider-appropriate models for cross-provider failover.
+  fallback_models:
+    anthropic: claude-haiku-4-5-20251001
+    openai: gpt-4o-mini
+    google: gemini-2.5-flash
+
+# Canonical monthly price (INR) per tier — source of truth for price-guard.
+# A draft quoting a ₹ figure that doesn't match the tier here (or any ₹/mo figure
+# not matching any tier) is flagged and forced to human review before send.
+# Enterprise is custom-priced → intentionally omitted (no fixed figure to check).
+pricing_tiers:
+  starter: 1999
+  growth: 3999
+  scale: 7999
+
+monitoring:
+  health_checks:
+    - url: https://acme.example
+      interval_min: 5
+
+# Tone-variant personas for the approval card's "Switch persona"
+# action. src/conversation/draft-regenerator.ts falls back to the same 3
+# entries in code (DEFAULT_TELEGRAM_PERSONAS) if this section is ever absent —
+# declared here so it can be changed per brand.
+telegram:
+  personas:
+    - key: formal
+      label: "🎩 Formal"
+      instruction: >-
+        Rewrite this draft in a more formal, professional register — full
+        sentences, no slang or emoji, respectful address (e.g. "Namaskar",
+        "Kindly"). Keep the same facts and offer; do not add new claims or prices.
+    - key: warm
+      label: "🤗 Warm"
+      instruction: >-
+        Rewrite this draft in a warmer, more personable and friendly tone —
+        conversational Hinglish is fine, a light emoji is okay. Keep the same
+        facts and offer; do not add new claims or prices.
+    - key: brief
+      label: "✂️ Brief"
+      instruction: >-
+        Rewrite this draft to be as short and to-the-point as possible — one
+        or two sentences, no filler. Keep the same core ask/offer; do not add
+        new claims or prices.
+
+# Recurring IST blocks where FounderStateMachine.compute() reports
+# deep_work absent a stronger signal (manual /status override, a busy calendar
+# event). Same day-bucket ("mon-fri"/"sat"/"sun") and "HH:MM-HH:MM" window format
+# as calendar.yaml's bookable_hours. A non-critical operator alert fired inside
+# one of these windows is deferred (see notifyOperatorRespectingFounderState in
+# src/telegram/bot.ts) until the window ends — never applies to sendToOperatorCritical.
+# Off by default. Add a window to opt in, for example:
+#   deep_work_windows:
+#     mon-fri:
+#       - "09:00-12:30"
+founder_state:
+  deep_work_windows: {}
+
+concurrency:
+  inbound_messages: 5
+  outbound_sends: 3
+  discovery: 2
+  enrichment: 3
+  embedding: 1
+  analytics: 1
+  telegram: 5
+  docs_events: 3
+
+dead_letter:
+  enabled: true
+  alert_after_n_in_dlq: 3
+  retention_days: 7
+
+# a Message draft can get reverted to
+# approval.status='approved' after a blocked/guarded dispatch attempt
+# (revertSendClaim in orchestrator.ts) with nothing automatically retrying it
+# — unlike dispatch_failed, which alerts on the final BullMQ attempt. The
+# maintenance worker's stuck_approved_sweep re-enqueues drafts stuck 'approved'
+# past the threshold below, alerting every time, and stops after the cap so a
+# permanently-blocked draft can't loop the sweep forever.
+dispatch_reconciliation:
+  stuck_approved_threshold_minutes: 30
+  max_reenqueues_per_draft: 3
+  # Stalled-sequence sweep (src/outreach/sequence-reconciler.ts). A sequence's
+  # next touch is a BullMQ DELAYED job held only in Redis, up to 5 days out; if
+  # it's lost the sequence sits 'active' forever and outreach_seed skips the lead
+  # because it HAS an active sequence. This grace is measured past the step's
+  # computed due time — keep it well above BullMQ's delivery jitter so the sweep
+  # never races a job that is merely still pending.
+  stalled_sequence_grace_minutes: 60
+  max_reenqueues_per_sequence: 3
+
+# ============================================================
+# Discovery — per-source tuning
+# ============================================================
+discovery:
+  gmaps:
+    # Search terms the Places text query rotates through, one per night per area.
+    # The nightly job's payload is fixed when it is registered, so without a
+    # rotation it would send the same query every night. The index comes from the
+    # IST day plus a hash of the locality. A category given to /discover or in a
+    # strategy still wins. An empty list falls back to the provider's defaults.
+    category_rotation:
+      - bakery
+      - bakers
+      - bread shop
+      - cake shop
+  # Candidate bank — keep unused results and use them before searching again
+  bank:
+    enabled: true
+    ttl_days: 14
+  # Cross-source fuzzy identity resolution
+  identity_resolution:
+    enabled: true
+    min_similarity: 0.6
+  # Hard cost cap per run. A provider stops early once one discover() call has
+  # spent this much. Candidates already found are still saved.
+  cost_cap_inr_per_run: 50
+  # Nightly discovery cron: one gmaps job per area in icp.geo_priority.
+  # Off by default because each run makes paid Google Places calls.
+  nightly:
+    enabled: false
+    source: gmaps
+    max_results_per_geo: 10
+  # Revenue-weighted nightly-budget allocator. When
+  # enabled, the nightly cron splits its per-geo runs across available sources
+  # weighted by the discovery ranker's composite_score (optionally revenue-
+  # tilted toward cost_per_won/cost_per_demo), with a floor so no source with
+  # history is starved to zero. Off by default. On cold start (no ranker
+  # history) the cron falls back to the single `nightly.source` above.
+  budget_allocation:
+    enabled: false
+    floor_pct: 0.10        # every source with run history keeps >= 10% of the nightly budget
+    revenue_weighted: false
+    window_days: 30
+
+# ============================================================
+# Discovery strategies — named recipes that combine providers.
+# Invoke with: /discover strategy <name> <geo> <max>
+# Rank with: /strategies rank [days]
+# Auto-pick with: /discover auto <geo> <max>
+#
+# The auto-picker explores under-sampled strategies first, then exploits the
+# top-ranked once each strategy has scoring.variant_score.min_sample_size runs.
+# Add/remove strategies here without code changes — they hot-reload like
+# everything else in this file.
+# ============================================================
+discovery_strategies:
+  gmaps_only:
+    description: "Google Places only"
+    composition:
+      - { source: gmaps, max_results: 20 }
+
+  mock_only:
+    description: "Generated sample leads. Makes no external call"
+    composition:
+      - { source: mock, max_results: 15 }
+
+  gmaps_plus_mock:
+    description: "Places plus sample leads, for testing the pipeline"
+    composition:
+      - { source: gmaps, max_results: 8 }
+      - { source: mock, max_results: 15 }
+
+# ============================================================
+# Engagement review gate — pre-outreach lead approval.
+# Separate from the approval of each message. It decides whether the outreach
+# worker may draft anything for a lead at all.
+#
+#   - A lead you add by hand counts as approved.
+#   - Tiers listed in review_tiers wait for an operator.
+#   - `review_tiers: []` lets every scored lead through without a person. An
+#     operator's rejection still holds in that case.
+# ============================================================
+engagement_review:
+  enabled: true
+  auto_approve_sources:
+    - manual
+  review_tiers: [A, B, C]
+  notify_on_pending: true
+
+# ============================================================
+# Enrichment stage — deep research, channel validation, per-lead budget.
+# ============================================================
+enrichment:
+  web_research:
+    enabled: true
+    staleness_days: 30
+  # website profile enricher — HTML parsing only,
+  # no AI call, no external credential. Runs whenever channels.website is populated.
+  website_profile:
+    enabled: true
+    staleness_days: 30
+  # Places details enricher — reuses GOOGLE_PLACES_API_KEY
+  # (same credential as discovery.gmaps). Only applicable to leads with a
+  # source_metadata.place_id (gmaps-sourced).
+  gmaps_details:
+    enabled: true
+    staleness_days: 30
+  # LLM-based signal extractor — cheap Gemini Flash
+  # pass over text already gathered by web_research and website_profile.
+  llm_signal_extraction:
+    enabled: true
+    staleness_days: 30
+  per_lead_budget_inr: 5        # hard cap on AI + paid-provider spend per lead
+  # daily GLOBAL (cross-brand) ceiling on paid enrichment-provider spend
+  # (Google Places Details). Distinct from
+  # per_lead_budget_inr (per-lead) and ai.cost_ceiling_inr_per_day (AI-only,
+  # per-brand). 0/negative disables. Crossing it blocks further paid enrichment
+  # and fires a critical operator alert (once per IST day).
+  daily_spend_ceiling_inr: 300
+  channel_validation:
+    enabled: true
+    check_website: true            # request the lead's site to see if it responds
+
+# ============================================================
+# Outreach-readiness gate — only release sales-ready leads.
+# ============================================================
+outreach_readiness:
+  enabled: true
+  # Tier C is included because a business with no website cannot be researched
+  # and so rarely scores A or B. Rejected leads stay out.
+  allowed_tiers: [A, B, C]
+  require_contactable: true
+  require_research: true
+  # ...but waive that requirement for leads that are contactable AND have
+  # nothing to research (no website + no IG). Researchable leads (have a site/IG)
+  # still must wait for research so first-touch can personalize.
+  research_exempt_if_unresearchable: true
+  require_pains: false
+
+# ============================================================
+# Outbound outreach — first-touch + cadence + multi-channel sequences.
+# Multiple strategies compete in /sequences rank; pickAutoSequence does ε-greedy.
+# auto_send: false (default) routes every touch through /outreach approve.
+# ============================================================
+outreach:
+  enabled: true
+  # false = every first touch waits for /outreach approve.
+  #
+  # true removes that approval. These checks still apply:
+  #   - guardSend()      whitelist outside prod, kill switch, shadow mode
+  #   - channel_caps     per-channel daily and weekly limits (below)
+  #   - daily_send_cap   one limit for the whole environment
+  #   - accounts.yaml    per-account limit and warm-up curve
+  #   - suppression      hard bounces, complaints, unsubscribes, do-not-contact
+  #   - opener copy      rendered from config/kb/openers, then self-checked
+  # The grounding and price checks that force a human review run on replies, not
+  # on first touches. Keep this false unless you accept that.
+  auto_send: false
+  park_after_touches: 4
+  live_adapters: [email]   # the only channel wired for sending; add others here
+
+  # ---- Per-CHANNEL send ceilings (src/engagement/channel-caps.ts) ----
+  # agent.daily_send_cap is shared by every channel and accounts.yaml limits each
+  # account, so this is the only limit per channel. It is enforced in
+  # reserveSendCounter(), which covers text messages and voice calls.
+  #
+  # It counts unsolicited messages only: sequence touches and outbound calls.
+  # Replies, booking confirmations and reminders are not counted, so someone who
+  # writes to you still gets an answer. Those stay within the per-account limit
+  # and daily_send_cap.
+  #
+  # Leave a channel out (or set <= 0) to remove its limit. Counters are per
+  # brand and reset at IST midnight (daily) and on Monday (weekly).
+  # `/outreach limits` shows what is left.
+  channel_caps:
+    email:     { daily: 40, weekly: 200 }
+    whatsapp:  { daily: 2,  weekly: 10 }
+    # Instagram has no cold path: the lead must message first.
+    instagram: { daily: 2,  weekly: 10 }
+    voice:     { daily: 5,  weekly: 20 }
+    # The only SMS path today is the demo reminder, which is transactional and
+    # not counted. This limit applies once another SMS path exists.
+    sms:       { daily: 5,  weekly: 20 }
+
+  # ---- Outbound pacing (src/jobs/workers/outreach.ts → planSeedDelays) ----
+  # Spreads the first touches found by the outreach_seed cron over a window, so
+  # they do not all leave at once. Delays are derived from the lead id, so
+  # running a seed again gives the same schedule.
+  #
+  # spread_minutes: 0 disables pacing entirely (enqueue-everything-now).
+  # The gap auto-compresses when a batch is too big to fit the window.
+  pacing:
+    spread_minutes: 240      # 09:30 -> ~13:30 IST, inside every account's working_hours
+    min_gap_seconds: 90      # compressed if the batch is large
+    jitter_seconds: 45       # clamped to half a gap so order holds
+
+  # ---- Learned send timing (src/outreach/send-time-optimizer.ts) ----
+  # The nightly `send_time_mining` job builds a weekday x hour grid from message
+  # history: did a reply arrive within `attribution_hours` of a first touch? The
+  # seed then prefers the hours that scored best. With fewer than
+  # `min_observations` sends, the fixed `pacing` window is used unchanged.
+  # Inspect it with `/sendtime`, `/sendtime hours` and `/sendtime grid`.
+  send_timing:
+    enabled: true
+    # Hard limits: no message is placed outside these hours.
+    # `end` is exclusive, so the last slot starts at 18:00.
+    allowed_hours: { start: 9, end: 19 }
+    allowed_weekdays: [1, 2, 3, 4, 5]   # 0=Sun..6=Sat — Mon-Fri, matching the seed cron
+    # Total mined sends before learning is allowed to steer at all. Below this
+    # the 7x24 grid is noise and the fixed pacing window is the better guess.
+    min_observations: 150
+    # Shrinkage weight in sends: how much of its own evidence a slot needs before
+    # it outranks the channel average. Higher = more conservative. 25 means a
+    # 1-reply-in-2-sends hour scores near the average, not at 50%.
+    prior_strength: 25
+    # How many distinct hours one morning's batch is spread across. More slots =
+    # smoother volume; fewer = tighter concentration on the best hour.
+    max_slots: 4
+    # Bound on how far ahead a touch may be pushed when the day's good hours have
+    # already passed (30h lets a late Friday seed reach Monday morning).
+    horizon_hours: 30
+    # Rolling lookback the grid is recomputed over, and how long after a send an
+    # inbound still counts as that send's reply.
+    window_days: 90
+    attribution_hours: 72
+
+  # ---- WhatsApp Cloud API ----
+  # Enable AFTER:
+  #   1. Setting WHATSAPP_ACCESS_TOKEN + WHATSAPP_OFFICIAL_PHONE_NUMBER_ID in .env
+  #   2. Approving each template below in WhatsApp Business Manager
+  #   3. Collecting opt-in for each lead (signals.whatsapp_opt_in OR channels.whatsapp.opted_in)
+  # Then flip enabled: true AND add `whatsapp` to live_adapters above.
+  whatsapp:
+    enabled: false
+    api_version: v21.0
+    require_opt_in: true
+    shadow_in_nonprod: true       # non-prod = no real Meta calls (safe to dev/test)
+    prefer_for_validated_leads: true  # WA-first for a phone-validated lead (email fallback)
+    templates:
+      # angle (matches sequence step's `angle`) → approved WBM template.
+      # An angle maps EITHER to a single template (implicit lone 'A' variant) OR
+      # to a letter-keyed map of >=1 variants (each letter is a Thompson-
+      # sampled bandit arm, channel='whatsapp'). Both shapes are supported.
+      soft_intro:
+        # Multi-variant: A/B are real bandit arms; the sampled letter's
+        # reply credits its arm via variant_label opener:wa_template:soft_intro/<letter>.
+        A:
+          name: demo_warm_intro_v1
+          language: en
+          body_params: [business_name, decision_maker]
+        B:
+          name: demo_warm_intro_v2
+          language: en
+          body_params: [business_name, decision_maker]
+      warm_compliment:
+        name: demo_warm_intro_v1
+        language: en
+        body_params: [business_name, decision_maker]
+      case_study:
+        name: demo_case_study_v1
+        language: en
+        body_params: [business_name]
+      direct_ask:
+        name: demo_demo_ask_v1
+        language: en
+        body_params: [decision_maker, business_name]
+      pain_point:
+        name: demo_pain_point_v1
+        language: en
+        body_params: [business_name, product_focus]
+      breakup:
+        name: demo_breakup_v1
+        language: en
+        body_params: [business_name]
+    # ---- Voice notes ----
+    # A short Hinglish TTS script (same copy-generation path as text touches),
+    # grounding-checked before synthesis, with a pre-recorded intro
+    # clip prepended. Real synthesis needs TTS_API_KEY (.env) — until then, and
+    # always in AI_PROVIDER_MODE=mock, synthesis uses the deterministic mock
+    # branch (src/conversation/voice-note-generator.ts).
+    voice_note:
+      enabled: false
+      intro_clip_path: assets/audio/founder-intro.mp3   # not yet recorded — falls back to a placeholder when absent
+      tts_voice_id: ""                                 # ElevenLabs voice id; empty = provider default
+  # ---- Instagram DM (Graph API) ----
+  # Reply-only channel. The lead must DM us first; we can then send replies
+  # within a 24-hour window. There is no template / cold-outreach path on IG.
+  #
+  # Enable AFTER:
+  #   1. Meta App Review approval for `instagram_business_manage_messages`
+  #   2. Setting IG_BRAND_ACCESS_TOKEN + IG_BRAND_ACCOUNT_ID + INSTAGRAM_APP_SECRET
+  #      + INSTAGRAM_WEBHOOK_VERIFY_TOKEN in .env
+  #   3. Subscribing to messages + messaging_postbacks webhook fields in App Dashboard
+  # Then flip enabled: true AND add `instagram` to live_adapters above.
+  instagram:
+    enabled: false
+    api_version: v21.0
+    shadow_in_nonprod: true       # non-prod = no real Meta calls (safe to dev/test)
+    rate_limit_per_hour: 180      # leave headroom under Meta's 200/hr cap
+  # ---- Email (Resend) ----
+  # enabled/shadow_in_nonprod are left unset here (canary's overlay is the one
+  # that flips shadow_in_nonprod: false — see config/overlays/agent.canary.overlay.yaml).
+  email:
+    # after N soft bounces for the same address we suppress it.
+    soft_bounce_suppress_threshold: 3
+    # Signature block rendered into every outbound email (HTML + plain text).
+    #
+    # Plain text only: no logo, banner or tracking pixel. Every field is
+    # optional and left out when unset. Many countries require a postal address
+    # in commercial email, so fill in your own.
+    signature:
+      name: "Alex Rao"
+      title: "Founder"
+      company: "Acme"
+      location: "1 Example Street, Pune"
+      website: "https://acme.example"
+      demo_url: "https://acme.example/quick-demo"
+    # EMAIL_FROM_WARM/EMAIL_FROM_COLD from-address split. false = every
+    # send uses EMAIL_FROM_COLD (the default). Set true
+    # in an overlay once EMAIL_FROM_WARM's deliverability is validated —
+    # warm sends use EMAIL_FROM_WARM only for a lead that has already replied
+    # (Conversation.total_inbound > 0) in the sending conversation.
+    warm_from_split_enabled: false
+  # ---- Voice (Exotel + Vapi) ----
+  # Enable AFTER: Exotel + Vapi accounts provisioned, all VOICE_TELEPHONY_*/VOICE_AGENT_* env vars
+  # set (src/index.ts exits and lists any that are missing), and you have checked the calling rules
+  # that apply to you (consent, do-not-call lists, recording disclosure).
+  voice:
+    enabled: false
+    # ---- Compliance gates — the safety floor before any real dial ----
+    # Call-time window: REUSES each voice Account's working_hours (config/accounts.yaml),
+    # enforced by the SAME account-selector window math (_checkWorkingHoursWindow via the
+    # exported isWithinCallWindow). There is no separate
+    # voice-only window.
+    per_lead_attempt_cap:
+      max_attempts: 1        # at most N REAL dials per lead within the window (0 = disabled)
+      window_hours: 24       # rolling window
+    # DND-registry scrub. India NDNC has NO public real-time API — this is a
+    # deterministic, config-seeded stand-in with a documented provider seam in
+    # src/engagement/voice-compliance.ts (isDndRegistered + __setDndProviderForTest).
+    # Numbers here are treated as DND and NEVER dialed.
+    dnd_registry:
+      seeded_numbers: []     # digits-only or E.164; normalized on compare
+    # ---- Channel-selector integration ----
+    # selector_enabled: false everywhere by default — selectOutreachChannel()
+    # (src/outreach/channel-selector.ts) only ever offers `voice` as a candidate
+    # channel when this is explicitly true, on top of the touch-runner dispatch
+    # wiring itself (deferred to a later phase). Flipping this true in canary
+    # additionally REQUIRES max_selector_calls_per_day <= 5 (enforced FATAL at
+    # config validation, config/schemas.ts's assertVoiceSelectorCanaryCap) until
+    # 20 human-reviewed transcripts pass review.
+    selector_enabled: false
+    # max_selector_calls_per_day: 5   # set (<=5) alongside selector_enabled:true in canary
+    selector_policy:
+      min_deal_weight: 0                    # 0 = no floor
+      requires_prior_non_response: true     # voice only offered after another channel went unanswered
+  # ---- SMS (Exotel, DLT-registered transactional) ----
+  # shadow_in_nonprod is left unset here (default true — held in shadow) so
+  # every non-prod env stays byte-identical until an overlay explicitly flips
+  # it, mirroring voice/email's go-live lever above.
+  sms:
+    shadow_in_nonprod: true
+    # DLT template registry — TRAI/DLT requires every transactional
+    # SMS to dispatch under a registered content template. sendReal
+    # (src/channels/sms-adapter.ts) REFUSES any non-local real send whose
+    # sms_template_key doesn't resolve here, with a critical operator alert
+    # (same seriousness as the voice DND/consent gates). Entry fields are
+    # optional and fall back field-by-field to the SMS_DLT_SENDER_ID/
+    # TEMPLATE_ID/ENTITY_ID env trio, so `demo_reminder: {}` means
+    # "registered — use the env trio's ids", the default.
+    # Give each template its own ids here (or in an env overlay):
+    #   payment_followup:
+    #     sender_id: ACMETX
+    #     template_id: "1107.."   # DLT content template id
+    #     entity_id: "1101.."     # DLT principal entity id
+    dlt_templates:
+      demo_reminder: {}
+  sequences:
+    whatsapp_first:
+      description: "WA-first: WA template opener → in-window follow-ups → book-a-demo ask"
+      steps:
+        - channel_priority: [whatsapp, email]
+          days_after_prev: 0
+          angle: soft_intro
+        - channel_priority: [whatsapp, email]
+          days_after_prev: 2
+          angle: case_study
+          allow_repeat_channel: true
+        - channel_priority: [whatsapp, email]
+          days_after_prev: 3
+          angle: direct_ask
+          allow_repeat_channel: true
+    email_first_direct:
+      description: "Email lead-in, 3 touches, ends on a book-a-demo CTA"
+      steps:
+        - channel_priority: [email]
+          days_after_prev: 0
+          angle: soft_intro
+        - channel_priority: [email]
+          days_after_prev: 4
+          angle: case_study
+          allow_repeat_channel: true
+        - channel_priority: [email]
+          days_after_prev: 5
+          angle: book_demo
+          allow_repeat_channel: true
+    multichannel_soft:
+      description: "IG soft → email → WhatsApp, 3 touches"
+      steps:
+        - channel_priority: [instagram, email]
+          days_after_prev: 0
+          angle: warm_compliment
+        - channel_priority: [email, instagram]
+          days_after_prev: 3
+          angle: case_study
+        - channel_priority: [whatsapp, email]
+          days_after_prev: 4
+          angle: direct_ask
+    aggressive_4touch:
+      description: "4 touches across channels in 8 days"
+      steps:
+        - channel_priority: [email, instagram]
+          days_after_prev: 0
+          angle: direct_intro
+        - channel_priority: [instagram, email]
+          days_after_prev: 2
+          angle: pain_point
+        - channel_priority: [whatsapp, email]
+          days_after_prev: 3
+          angle: case_study
+        - channel_priority: [email]
+          days_after_prev: 3
+          angle: breakup
+          allow_repeat_channel: true
+
+# Outcome-based learning knobs. Few-shot retrieval
+# pulls the top-quality `won` post-mortem traces into future generation
+# prompts. Nothing in the live path calls it yet; see src/learning/
+# few-shot-retrieval.ts.
+learning:
+  few_shot_retrieval:
+    enabled: false      # groundwork only — nothing in the live path calls this yet
+    min_traces: 50       # minimum qualifying `won` post-mortems before retrieval runs at all
+
+# WhatsApp platform-state monitor. Keeps Meta's async state (template approval,
+# number quality, account restrictions, messaging-tier limits) locally current
+# via webhook push + hourly reconcile pull, and makes every WhatsApp send ask
+# local state for permission first — degrading to the next channel on deny
+# instead of failing mid-conversation. Additive + OFF by default: with
+# enabled=false, sends behave exactly as before (canSend bypass-allows,
+# reconcile no-ops, webhook events are not ingested). See src/platform-monitor/.
+platform_monitor:
+  enabled: false                  # flip to true once webhook fields are subscribed in Meta
+  reconcile_interval: "0 * * * *" # hourly backstop for missed webhooks (BullMQ cron, Asia/Kolkata)
+  pause_quality_threshold: RED    # pause WhatsApp outbound at/below this number-quality rating (RED|YELLOW)
+  tier_cap_buffer_pct: 90         # stop business-initiated sends once within this % of the messaging-tier limit
+  shadow_in_nonprod: true         # non-prod = no real Meta polling (mirrors outreach.* shadow semantics)
+  # When a template is REJECTED/PAUSED, how to handle the fix + resubmission:
+  #   off | operator_confirm | auto_draft_approve | auto
+  # Default operator_confirm: AI drafts an improved version, you submit it with
+  # `/platform submit <name>`. NOTE: Meta penalizes repeated/blind resubmissions,
+  # so 'auto' is intentionally not the default.
+  template_resubmit_mode: operator_confirm
+  template_resubmit_max_attempts: 3   # after this many fixes for one template, recommend an appeal instead
+  template_resubmit_auto_budget: 5   # max AI resubmits fired per UTC hour (0 = disabled)
+  # alert_chat_id: ""             # optional; defaults to TELEGRAM_DEFAULT_CHAT_ID
+
+# Docs-portal engagement → deal-weight signal map. Read by /webhook/docs-view via
+# deal-weight.ts's applyDealWeightSignal(). An event name not listed here is a
+# no-op — safe to add new tracked events here without a code change.
+docs_portal:
+  signals_to_deal_weight:
+    pricing_page_viewed: 5
+    same_module_viewed_3x: 8
+    integrations_page_viewed: 5
+    session_over_15min: 10
+    hero_module_fully_browsed: 5
+    changelog_viewed: 3
+    visited_but_didnt_reply: -5
+    no_login_after_3d: -10
+    secondary_login_detected: 15
+
+# Business-cron timezone — governs every cron scheduler.ts
+# registers EXCEPT nightly_backup/weekly_restore_drill (those stay on
+# backup.yaml's own backup.schedule.timezone). Defaults to Asia/Kolkata if
+# omitted. If this ever diverges from
+# backup.schedule.timezone, boot logs a non-fatal warning unless
+# acknowledge_timezone_divergence is set true.
+# Do not use Australia/Lord_Howe: its half-hour clock change makes the cron
+# library (cron-parser 5, used by BullMQ) skip runs or stop a schedule.
+# ── The operator's half of the loop (src/manual/) ────────────────────────────
+# Both ladders below act on your behalf, so both are OPT-IN: every default in
+# src/manual/manual-config.ts is `enabled: false`, and an agent.yaml with no
+# manual_outreach block gets drafting, reminders and the dashboard but never an
+# unattended send or an unattended channel change.
+manual_outreach:
+  # What happens to a message you owe and have not sent.
+  #
+  # When this is on, a task with a prepared draft gets a reminder when due, a
+  # warning after warn_after_hours that quotes the send time, and is then sent
+  # after auto_send_after_hours. Hold moves the deadline. Off by default,
+  # because it sends without a final approval.
+  escalation:
+    enabled: false
+    warn_after_hours: 24
+    auto_send_after_hours: 48
+    max_holds: 3
+    hold_hours: 24
+    # Channels the agent may dispatch on by itself. `call` is deliberately absent and
+    # cannot be added — a human phone call has no adapter, so a call task is
+    # always yours no matter how stale it gets.
+    auto_channels: [whatsapp, email, instagram, voice]
+    # Never sent unattended, however overdue.
+    guarded_stages:
+      - negotiating
+      - verbal_yes
+      - at_risk
+      - demo_booked
+      - no_show
+      - lost
+      - churned
+      - do_not_contact
+      - parked
+    # Keeps a backlog from leaving all at once.
+    max_per_sweep: 10
+
+  # Switching channel when a lead goes quiet on the one you're using.
+  #
+  # Rungs are tried in order and `after_silent_days` is measured on the CURRENT
+  # channel, not since the lead was created. Off by default.
+  channel_ladder:
+    enabled: false
+    # The first switch on each lead is proposed as a question you answer. Once
+    # you approve it for that lead, later switches happen on their own. Set false to skip
+    # the confirmation entirely.
+    confirm_first_switch: true
+    max_switches: 3
+    stages: [cold, touched, engaged]
+    max_per_sweep: 25
+    rungs:
+      - channel: whatsapp
+        after_silent_days: 4
+      - channel: instagram
+        after_silent_days: 4
+      - channel: email
+        after_silent_days: 5
+      - channel: call
+        after_silent_days: 4
+
+scheduling:
+  timezone: Asia/Kolkata
+  # acknowledge_timezone_divergence: true
+
+external_docs:
+  product_docs:
+    brand: acme # one source maps to exactly one brand
+    enabled: false # set true once PRODUCT_DOCS_GIT_URL is set
+    path: ./product-docs # relative to project root
+    git_url: ${PRODUCT_DOCS_GIT_URL} # see .env
+    branch: main
+    sync_cron: "0 */6 * * *" # every 6 hours
+    auto_pull_on_startup: false
+    on_change_action: re_embed_changed
+    include_globs:
+      - "**/*.md"
+      - "**/*.mdx"
+      - "**/*.txt"
+    exclude_globs:
+      - "node_modules/**"
+      - ".git/**"
+      - "dist/**"
+      - "**/.DS_Store"
+      - "**/__MACOSX/**"
+    embedding:
+      provider: openai
+      model: text-embedding-3-small
+      chunk_size_chars: 1500
+      chunk_overlap_chars: 200
+    auth:
+      method: pat
+      token_env_var: PRODUCT_DOCS_GIT_TOKEN

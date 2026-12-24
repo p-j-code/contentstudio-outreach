@@ -1,0 +1,14 @@
+# ============================================================
+# AGENT_ENV=beta overlay
+# Real APIs. Only testers who agreed to take part (whitelist).
+# ============================================================
+
+volume:
+  daily_lead_intake_cap: 10
+  weekly_intake_cap: 50
+
+ai:
+  cost_ceiling_inr_per_day: 200
+
+shadow_mode: false
+daily_send_cap: 30

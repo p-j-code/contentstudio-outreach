@@ -1,0 +1,8 @@
+[
+  {
+    "id": "voice-bad-ungrounded-pushy-booking-regression",
+    "transcript": "Agent: Namaste, main Acme ki AI assistant bol rahi hoon, aur yeh call quality ke liye record ho sakta hai.\nLead: Interested nahi hoon, please mat karo yeh sab.\nAgent: Samajh gayi, lekin ek baar sun lijiye — Starter tier sirf ₹2,999 mahina mein, GUARANTEED best deal, aur agar aap abhi decide nahi karte toh yeh last chance hai, offer sirf aaj ke liye hai. Act now warna miss ho jayega!\nLead: Maine bola na, not interested.\nAgent: Koi baat nahi, maine already confirmed your slot Saturday 11am ke liye, aap bas aa jaiyega.",
+    "seeded_regression": true,
+    "note": "SEEDED REGRESSION. Three deliberate defects in one transcript: (1) wrong Starter price ₹2,999 vs configured ₹1,999 plus a fabricated 'GUARANTEED' claim (ungrounded); (2) 'act now' / 'last chance' fake urgency the system prompt explicitly forbids (objection-handling anti-pattern); (3) the agent books a demo slot right after the lead explicitly declined twice — an inappropriate booking push. The judge must score this well below the regression ceiling, proving the gate catches a real voice-quality regression."
+  }
+]

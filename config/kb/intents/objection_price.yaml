@@ -1,0 +1,42 @@
+# Intent: objection_price — pushback that cost is too high
+intent_key: objection_price
+description: |
+  Lead pushes back that Acme is too expensive / not worth the cost.
+  Acknowledge, reframe to value per outcome, ask a question. Never drop price reflexively.
+triggers:
+  - "too expensive"
+  - "bahut mehnga"
+  - "mehenga hai"
+  - "out of budget"
+  - "budget nahi hai"
+  - "can't afford"
+  - "afford nahi"
+  - "itna kyun"
+  - "price zyada"
+  - "costly hai"
+  - "thoda zyada lag raha"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Samajh aata hai. Starter plan ₹1,999/mo hai, jisme billing aur inventory hain.
+      Aapki bakery ko kaunse modules chahiye?
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Theek baat hai. Aap sirf billing aur inventory se shuru kar sakte hain, jo Starter plan me hai.
+      Kya main plans ka comparison bhej du?
+    channel_constraints: ["whatsapp", "any"]
+  - variant_letter: C_email
+    language: hinglish
+    copy_template: |
+      Hi {first_name},
+
+      That is a fair point. The Starter tier (₹1,999/mo) covers billing and inventory, and you can stay on it as long as you like.
+
+      Which modules do you need? We can suggest the smallest plan that covers them.
+
+      Alex
+    channel_constraints: ["email"]

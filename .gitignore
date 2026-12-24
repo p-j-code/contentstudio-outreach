@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+.env.bak*
+*.env.bak*
+# GPG keyring bind-mounted into the container at /home/agent/.gnupg
+# (docker-compose.yml). Holds the backup SECRET key — the weekly restore drill
+# decrypts, so a public key alone is not enough. Must never be committed.
+secrets/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Data (mounted volume)
+data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Telegram session
+*.session
+
+# External docs, cloned by scripts/init-product-docs.sh
+product-docs/
+
+# Test
+coverage/
+.nyc_output/
+
+# mongodb-memory-server binary cache (filled on the first test run)
+.cache/

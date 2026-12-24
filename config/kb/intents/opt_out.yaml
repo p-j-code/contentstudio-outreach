@@ -1,0 +1,25 @@
+# Intent: opt_out — stop messaging / unsubscribe (NOT account cancellation)
+intent_key: opt_out
+description: |
+  Lead asks to stop being messaged. Honor immediately and gracefully, no pitch.
+  Distinct from cancel_my_account (which is about an active subscription).
+triggers:
+  - "stop"
+  - "stop messaging"
+  - "do not message"
+  - "mat message karo"
+  - "messages band"
+  - "message mat bhejo"
+  - "unsubscribe"
+  - "remove me"
+  - "leave me alone"
+  - "interested nahi"
+  - "no thanks"
+  - "mat bhejo"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Theek hai, hum aapko aur message nahi bhejenge. Samay dene ke liye thank you.
+    channel_constraints: ["whatsapp", "instagram", "email", "any"]

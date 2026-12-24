@@ -1,0 +1,30 @@
+# Intent: support_request — existing pain / something not working
+intent_key: support_request
+description: |
+  Lead reports a problem, error, or pain they want fixed. Acknowledge,
+  reassure hands-on support, ask for the specific issue. Route to human if needed.
+triggers:
+  - "not working"
+  - "kaam nahi kar raha"
+  - "issue aa raha"
+  - "problem ho rahi"
+  - "error aa raha"
+  - "bug hai"
+  - "help chahiye"
+  - "madad chahiye"
+  - "stuck ho gaya"
+  - "kaise theek"
+  - "fix nahi ho raha"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Maaf kijiye. Kaunsi screen par problem aa rahi hai, aur kya hona chahiye tha?
+      Screenshot bhej denge toh jaldi check ho jaayega.
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Main check karta hu. Problem kya hai aur kab se hai, ek line me bata dijiye.
+    channel_constraints: ["whatsapp", "any"]

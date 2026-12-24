@@ -1,0 +1,51 @@
+# Intent: data_migration — the customer wants to bring existing data into Acme
+intent_key: data_migration
+description: |
+  Customer uses another tool today and asks how to import data into Acme.
+  Covers customers, inventory items and past transactions.
+
+triggers:
+  - "data migrate"
+  - "data import"
+  - "import my data"
+  - "migrate from"
+  - "purana data"
+  - "data kaise aayega"
+  - "csv import"
+
+language: [en, hi, hinglish]
+
+variants:
+  - variant_letter: A
+    copy_template: |
+      Haan, data import ho sakta hai. Customers aur items ki CSV file export karke bhej dijiye.
+
+      Checklist yahan hai: {{export_checklist_link}}
+
+      Import ke baad aap data check karenge, uske baad hi account live hoga.
+    language: hinglish
+    channel_constraints: [whatsapp, any]
+
+  - variant_letter: B_email
+    copy_template: |
+      Subject: Importing your data into Acme
+
+      Hi {{first_name}},
+
+      Here is how an import works:
+
+      1. Export your customers and items as CSV files.
+      2. Send the files by replying to this email, or to {{founder_whatsapp}}.
+      3. We import them into a test account and you check the result.
+      4. The account goes live after you confirm the data is right.
+
+      Would you like the export checklist?
+
+      Alex
+    language: en
+    channel_constraints: [email]
+
+# Template variables:
+#   {{export_checklist_link}}   link in the docs portal
+#   {{founder_whatsapp}}        contact number from the company profile
+#   {{first_name}}              from the lead profile

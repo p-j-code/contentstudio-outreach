@@ -1,0 +1,92 @@
+[
+  {
+    "id": "pricing-exact",
+    "channel": "whatsapp",
+    "inbound": "kitne ka hai",
+    "current_stage": "engaged",
+    "expected_intent": "pricing_question",
+    "expected_route": "kb",
+    "expected_stage": "pricing_question",
+    "note": "Exact-trigger KB hit — the canonical 'how much' Hinglish price ask."
+  },
+  {
+    "id": "pricing-word-boundary",
+    "channel": "whatsapp",
+    "inbound": "bhai iska price kya hai?",
+    "current_stage": "engaged",
+    "expected_intent": "pricing_question",
+    "expected_route": "kb",
+    "expected_stage": "pricing_question",
+    "note": "Word-boundary KB hit on the 'price' trigger embedded in a sentence."
+  },
+  {
+    "id": "greeting",
+    "channel": "whatsapp",
+    "inbound": "hello",
+    "current_stage": "cold",
+    "expected_intent": "greeting",
+    "expected_route": "kb",
+    "expected_stage": "reply_engagement",
+    "note": "Bare greeting → reply_engagement approval stage."
+  },
+  {
+    "id": "demo-request",
+    "channel": "whatsapp",
+    "inbound": "can you show me a demo dikhao?",
+    "current_stage": "cold",
+    "expected_intent": "demo_request",
+    "expected_route": "kb",
+    "expected_stage": "demo_link_share",
+    "note": "Cold-stage demo ask routes to demo_link_share (not a booking attempt yet)."
+  },
+  {
+    "id": "objection-price",
+    "channel": "whatsapp",
+    "inbound": "yeh bahut mehnga hai for my small bakery",
+    "current_stage": "engaged",
+    "expected_intent": "objection_price",
+    "expected_route": "kb",
+    "expected_stage": "objection_known_in_kb",
+    "note": "KB-sourced objection routes to the auto objection_known_in_kb stage."
+  },
+  {
+    "id": "cancel-account",
+    "channel": "whatsapp",
+    "inbound": "mujhe cancel my account karna hai",
+    "current_stage": "engaged",
+    "expected_intent": "cancel_my_account",
+    "expected_route": "kb",
+    "expected_stage": "founder_persona_message",
+    "note": "Churn/cancel intent escalates to the founder_persona_message review stage."
+  },
+  {
+    "id": "data-import",
+    "channel": "whatsapp",
+    "inbound": "purana data import karna hai",
+    "current_stage": "engaged",
+    "expected_intent": "data_migration",
+    "expected_route": "kb",
+    "expected_stage": "reply_engagement",
+    "note": "Operational how-to intent falls to the default reply_engagement stage when engaged."
+  },
+  {
+    "id": "feature-question",
+    "channel": "whatsapp",
+    "inbound": "inventory kaise kaam karta hai?",
+    "current_stage": "engaged",
+    "expected_intent": "feature_question",
+    "expected_route": "kb",
+    "expected_stage": "reply_engagement",
+    "note": "Feature explainer intent → default reply_engagement stage when engaged."
+  },
+  {
+    "id": "planner-fallthrough",
+    "channel": "whatsapp",
+    "inbound": "Do you integrate with barcode label printers we already own?",
+    "current_stage": "cold",
+    "expected_intent": "planner_fallthrough",
+    "expected_route": "planner",
+    "expected_stage": "first_touch_cold",
+    "note": "No KB trigger fires → the message must fall through to the Sonnet planner."
+  }
+]

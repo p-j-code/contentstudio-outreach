@@ -1,0 +1,30 @@
+# The Dockerfile copies what it needs by name. This keeps the rest out of the
+# build context.
+
+node_modules
+**/node_modules
+dist
+**/*.tsbuildinfo
+
+# Secrets
+.env
+.env.*
+!.env.example
+secrets/
+
+# Runtime state, mounted at run time
+data
+logs
+.cache
+
+# Not part of the image
+.git
+.gitignore
+.github
+tests
+eval
+docs
+*.md
+Dockerfile
+.dockerignore
+docker-compose*.yml

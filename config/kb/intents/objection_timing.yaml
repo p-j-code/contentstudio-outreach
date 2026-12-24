@@ -1,0 +1,39 @@
+# Intent: objection_timing — "not now" / after some event
+intent_key: objection_timing
+description: |
+  Lead wants to delay ("after Diwali", "next quarter", "abhi nahi").
+  Respect it, set a concrete follow-up date, do not push now.
+triggers:
+  - "not right now"
+  - "abhi nahi"
+  - "abhi time nahi"
+  - "after diwali"
+  - "diwali ke baad"
+  - "next quarter"
+  - "next month"
+  - "baad me baat"
+  - "thodi der baad"
+  - "season ke baad"
+  - "busy season"
+  - "abhi busy hu"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Bilkul, koi jaldi nahi. Main baad me ek reminder bhej dunga.
+      Kaunsa hafta theek rahega?
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Samajh gaya, abhi rehne dete hain. Main kuch hafte baad ek message bhejunga.
+    channel_constraints: ["whatsapp", "any"]
+  # Variant C offers a short walkthrough the lead can open later.
+  - variant_letter: C
+    language: hinglish
+    copy_template: |
+      Theek hai, abhi rehne dete hain. Jab samay mile tab yeh chhota walkthrough dekh sakte hain: acme.example/quick-demo
+
+      Main kuch hafte baad ek message bhejunga.
+    channel_constraints: ["whatsapp", "instagram", "any"]

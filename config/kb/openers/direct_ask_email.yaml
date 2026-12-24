@@ -1,0 +1,30 @@
+template_family: direct_ask_email
+description: >
+  Sample copy. Says what the product does and asks one question. No link.
+angle: direct_ask
+applicable_when:
+  channel: email
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Acme is bakery software for billing, inventory and custom orders. It can be set up for {{product_focus}}.
+
+      Would you like a 15-minute walkthrough this week?
+
+      Acme team
+  - variant_letter: B
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Acme billing, inventory aur custom orders ke liye bakery software hai. Kya is hafte 15 minute ka walkthrough theek rahega?
+
+      Acme team

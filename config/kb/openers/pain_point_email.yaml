@@ -1,0 +1,33 @@
+template_family: pain_point_email
+description: >
+  Sample copy. Names one common bakery task and asks how the business handles
+  it. Makes no claim about savings.
+angle: pain_point
+applicable_when:
+  channel: email
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Keeping stock records for {{product_focus}} can mean writing the same thing twice: once in the bill book and once in the stock register. Acme keeps billing and stock in one record.
+
+      How do you track this today?
+
+      Acme team
+  - variant_letter: B
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Subah ka stock aur din ki billing alag-alag likhne me ek hi entry do baar karni padti hai. Acme me dono ek record me rehte hain.
+
+      Aap abhi yeh kaise manage karte hain?
+
+      Acme team

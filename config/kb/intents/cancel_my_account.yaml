@@ -1,0 +1,57 @@
+# ============================================================
+# Intent: cancel_my_account
+# CRITICAL — churn risk signal. Always escalates to Alex.
+# Never auto-respond with the cancellation flow.
+# ============================================================
+
+intent_key: cancel_my_account
+description: |
+  Customer is expressing intent to cancel. NEVER auto-handled.
+  Always escalates to Alex with full context.
+  Agent's response is a holding message only — the actual cancel conversation is Alex's.
+
+triggers:
+  - "cancel karna hai"
+  - "cancel my account"
+  - "cancellation"
+  - "stop service"
+  - "service band karo"
+  - "i want to cancel"
+  - "we want to stop"
+  - "discontinue"
+  - "unsubscribe service"
+  - "service nahi chahiye"
+  - "yeh kaam nahi kar raha cancel karo"
+
+language: [en, hi, hinglish]
+
+approval_mode_override: hard_never_auto    # respected by orchestrator
+
+variants:
+  - variant_letter: A
+    copy_template: |
+      Aapka message mil gaya. Hamari team ka ek person aaj aapse baat karega. Aap yahan bhi likh sakte hain: {{founder_whatsapp}}.
+
+      Tab tak aapki service active rahegi.
+    language: hinglish
+    channel_constraints: [whatsapp, instagram, any]
+
+  - variant_letter: B_email
+    copy_template: |
+      Subject: Your cancellation request
+
+      Hi {{first_name}},
+
+      We have your request. A person will contact you today, or you can reach us at {{founder_whatsapp}}.
+
+      Nothing changes on your account until then.
+
+      Alex
+    language: en
+    channel_constraints: [email]
+
+# Escalation actions (configured in orchestrator):
+#   - Telegram alert loud to Alex immediately
+#   - Mark lead pipeline_stage = at_risk
+#   - Pause all other auto-responses for this lead
+#   - Show full lead context: tier, days_active, last_meeting_date, last_3_messages, recent_usage_signals

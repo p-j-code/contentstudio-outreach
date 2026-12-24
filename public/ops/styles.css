@@ -1,0 +1,857 @@
+/* Acme ops console. Dense, high-contrast, built for one operator working a
+   queue — not a marketing surface. Light/dark both supported because this gets
+   used at 6am and at midnight. */
+
+:root {
+  --bg: #f4f5f7;
+  --panel: #ffffff;
+  --ink: #1b1e24;
+  --ink-soft: #5b6270;
+  --ink-faint: #8b93a1;
+  --line: #e3e6eb;
+  --accent: #2d5be3;
+  --accent-ink: #ffffff;
+  --good: #12805c;
+  --good-bg: #e6f6f0;
+  --warn: #9a6400;
+  --warn-bg: #fdf3e0;
+  --bad: #c0392b;
+  --bad-bg: #fdeceb;
+  --info: #2d5be3;
+  --info-bg: #eaefff;
+  --radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14161a;
+    --panel: #1c1f25;
+    --ink: #e8eaee;
+    --ink-soft: #a3aab8;
+    --ink-faint: #767e8d;
+    --line: #2b2f38;
+    --accent: #5b82f5;
+    --good: #4ade9f;
+    --good-bg: #10281f;
+    --warn: #f0b756;
+    --warn-bg: #2b2110;
+    --bad: #f5837a;
+    --bad-bg: #2d1614;
+    --info: #8aa8ff;
+    --info-bg: #171f36;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+h1 { font-size: 1.05rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0; }
+h3 { font-size: .9rem; margin: 20px 0 8px; color: var(--ink-soft); }
+
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* ---------------------------------------------------------------- topbar */
+.topbar {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--line);
+  position: sticky; top: 0; z-index: 10;
+}
+.brandline { display: flex; align-items: center; gap: 8px; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.counts { display: flex; gap: 14px; font-size: .82rem; color: var(--ink-soft); flex-wrap: wrap; }
+.counts .bad { color: var(--bad); }
+.operator { display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--ink-soft); }
+.operator input {
+  width: 110px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--bg); color: var(--ink); font-size: .8rem;
+}
+
+/* ------------------------------------------------------------------ tabs */
+.tabs { display: flex; gap: 4px; padding: 8px 16px 0; background: var(--panel); border-bottom: 1px solid var(--line); }
+.tab {
+  border: none; background: none; padding: 8px 14px; cursor: pointer;
+  color: var(--ink-soft); font-size: .88rem; border-bottom: 2px solid transparent;
+}
+.tab-on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+
+.main { flex: 1; padding: 16px; }
+
+/* --------------------------------------------------------------- buttons */
+.btn {
+  cursor: pointer; border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 12px; font-size: .82rem; background: var(--panel); color: var(--ink);
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn-danger { color: var(--bad); border-color: var(--bad); background: transparent; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--ink-soft); }
+.btn-sm { padding: 4px 9px; font-size: .78rem; }
+a.btn { text-decoration: none; display: inline-block; }
+
+.chip {
+  cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink-soft);
+  border-radius: 999px; padding: 4px 11px; font-size: .78rem;
+}
+.chip-on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* ---------------------------------------------------------------- badges */
+.badge {
+  display: inline-block; padding: 1px 7px; border-radius: 999px;
+  font-size: .7rem; font-weight: 600; letter-spacing: .01em; white-space: nowrap;
+}
+.badge-good { background: var(--good-bg); color: var(--good); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-bad { background: var(--bad-bg); color: var(--bad); }
+.badge-info { background: var(--info-bg); color: var(--info); }
+.badge-muted { background: var(--bg); color: var(--ink-faint); }
+.badge-neutral { background: var(--bg); color: var(--ink-soft); }
+
+/* -------------------------------------------------------------- feedback */
+.spinner, .empty, .notice { padding: 22px; text-align: center; color: var(--ink-faint); font-size: .86rem; }
+.notice { color: var(--ink-soft); background: var(--panel); border-radius: var(--radius); margin-top: 10px; }
+.error-box {
+  background: var(--bad-bg); color: var(--bad); border-radius: var(--radius);
+  padding: 12px 14px; margin: 10px 0; display: flex; gap: 12px; align-items: center; justify-content: space-between;
+}
+.hint { color: var(--warn); font-size: .78rem; align-self: center; }
+.muted { color: var(--ink-faint); }
+
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  padding: 10px 18px; border-radius: var(--radius); font-size: .85rem; cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18); z-index: 50; max-width: 80vw;
+}
+.toast-good { background: var(--good); color: #fff; }
+.toast-bad { background: var(--bad); color: #fff; }
+
+/* ----------------------------------------------------------- section head */
+.section-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.filters { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sub { color: var(--ink-soft); font-size: .8rem; }
+
+/* ----------------------------------------------------------- inbox rows */
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.row { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.row-flagged { border-left: 3px solid var(--bad); }
+.row-main { padding: 11px 14px; cursor: pointer; }
+.row-main:hover { background: var(--bg); }
+.row-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row-name { font-size: .92rem; }
+.row-age { margin-left: auto; color: var(--ink-faint); font-size: .78rem; }
+.row-sub { color: var(--ink-soft); font-size: .78rem; margin-top: 3px; }
+.row-subject { color: var(--ink); font-weight: 500; }
+.row-preview {
+  margin-top: 7px; color: var(--ink-soft); font-size: .83rem;
+  white-space: pre-wrap; max-height: 3.2em; overflow: hidden;
+}
+.row-detail { padding: 0 14px 12px; border-top: 1px solid var(--line); }
+
+/* --------------------------------------------------------------- editor */
+.draft-body {
+  width: 100%; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 6px; font: inherit; font-size: .87rem; line-height: 1.55;
+  background: var(--bg); color: var(--ink); resize: vertical;
+}
+.draft-body:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.draft-actions { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+
+/* ------------------------------------------------------------ split view */
+.split { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+.split-main { min-width: 0; }
+
+.lead-list { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; position: sticky; top: 96px; }
+/* Search and "+ New" share a row: adding a lead is as ordinary as finding one,
+   and burying it a tab away is what sent operators to Telegram instead. */
+.lead-list-head { display: flex; gap: 6px; align-items: flex-start; margin-bottom: 8px; }
+.lead-list-head .search { margin-bottom: 0; }
+.lead-list-head .btn { white-space: nowrap; }
+.search {
+  width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: .84rem; margin-bottom: 8px;
+}
+.merge-picker { display: flex; flex-direction: column; gap: 6px; }
+.merge-results { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow-y: auto; }
+.merge-result {
+  text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  border-radius: 6px; padding: 6px 9px; cursor: pointer; font: inherit; display: flex;
+  flex-direction: column; gap: 1px;
+}
+.merge-result:hover { border-color: var(--accent, var(--ink)); }
+
+.lead-items { display: flex; flex-direction: column; gap: 2px; max-height: 68vh; overflow-y: auto; }
+.lead-item {
+  text-align: left; border: none; background: none; cursor: pointer;
+  padding: 7px 9px; border-radius: 6px; color: var(--ink); width: 100%;
+}
+.lead-item:hover { background: var(--bg); }
+.lead-item-on { background: var(--info-bg); }
+.lead-item-top { display: flex; align-items: center; gap: 6px; }
+.lead-name { font-weight: 600; font-size: .85rem; }
+.lead-item-sub { font-size: .75rem; color: var(--ink-soft); }
+
+/* ----------------------------------------------------------- lead detail */
+.lead-detail, .thread, .inbox { background: transparent; }
+.kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.kv {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 7px 11px; display: flex; justify-content: space-between; gap: 10px; font-size: .82rem;
+}
+.kv-k { color: var(--ink-faint); }
+.kv-v { font-weight: 600; text-align: right; word-break: break-word; }
+
+/* KB browser: the same grid as .kv, but each row opens the intent underneath. */
+.kb-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.kb-row {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+  padding: 7px 11px; display: flex; justify-content: space-between; gap: 10px;
+  font: inherit; font-size: .82rem; cursor: pointer; text-align: left; color: var(--ink);
+}
+.kb-row:hover { border-color: var(--accent); }
+.kb-row-on { border-color: var(--accent); }
+.kb-detail {
+  margin-top: 10px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 10px;
+}
+.kb-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.kb-section { display: flex; flex-direction: column; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.kb-variant { border-left: 2px solid var(--line); padding-left: 10px; display: flex; flex-direction: column; gap: 4px; }
+.kb-variant-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kb-copy { white-space: pre-wrap; font-size: .82rem; color: var(--ink-soft); }
+.profile-editor { margin-top: 2px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+.form-grid label { display: flex; flex-direction: column; gap: 4px; color: var(--ink-soft); font-size: .76rem; }
+.form-grid input, .form-grid select {
+  width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: .84rem;
+}
+.form-grid input:focus, .form-grid select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.thread-cards { display: flex; flex-direction: column; gap: 8px; }
+.thread-card {
+  text-align: left; cursor: pointer; width: 100%;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 11px 14px; color: var(--ink);
+}
+.thread-card:hover { border-color: var(--accent); }
+.thread-card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* ---------------------------------------------------------------- thread */
+.thread-wrap { display: flex; flex-direction: column; gap: 10px; }
+.back { align-self: flex-start; }
+.thread-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px 15px;
+}
+.thread-actions { display: flex; gap: 8px; }
+
+.msg-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.msg {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px 15px;
+}
+.msg-in { border-left: 3px solid var(--good); }
+.msg-out { border-left: 3px solid var(--accent); }
+.msg-draft { border-left: 3px solid var(--warn); background: var(--warn-bg); }
+.msg-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.msg-dir { font-size: .74rem; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .04em; }
+.msg-subject { font-weight: 600; font-size: .9rem; }
+.msg-time { margin-left: auto; color: var(--ink-faint); font-size: .77rem; }
+.msg-meta { display: flex; gap: 6px; flex-wrap: wrap; margin: 7px 0; }
+.msg-body { white-space: pre-wrap; font-size: .88rem; line-height: 1.6; word-break: break-word; }
+.msg-foot { margin-top: 9px; }
+.delivery { margin-top: 8px; font-size: .74rem; color: var(--ink-faint); }
+.original { margin-top: 10px; font-size: .8rem; }
+.original summary { cursor: pointer; color: var(--ink-faint); }
+
+.html-part { margin-top: 9px; }
+.html-frame {
+  width: 100%; height: 380px; margin-top: 8px;
+  border: 1px solid var(--line); border-radius: 6px; background: #fff;
+}
+
+/* -------------------------------------------------------------- composer */
+.composer {
+  margin-top: 14px; background: var(--panel); border: 2px solid var(--accent);
+  border-radius: var(--radius); padding: 13px 15px;
+}
+.composer-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; font-size: .82rem; color: var(--ink-soft); margin-bottom: 8px;
+}
+.composer-subject {
+  width: 100%; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: .87rem;
+}
+
+/* ---------------------------------------------------------------- control */
+.halt-banner {
+  background: var(--bad); color: #fff; padding: 10px 16px; font-size: .85rem;
+  font-weight: 600; cursor: pointer; text-align: center;
+}
+.control-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px; margin-bottom: 14px; align-items: start;
+}
+.panel {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.panel h3 { margin-top: 0; }
+.panel-alert { border-color: var(--bad); border-left: 3px solid var(--bad); }
+.big-state { margin: 6px 0 4px; font-size: 1.1rem; }
+.control-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.notice-inline {
+  margin-top: 10px; padding: 8px 11px; border-radius: 6px;
+  background: var(--warn-bg); color: var(--warn); font-size: .78rem;
+}
+
+/* -------------------------------------------------------------- analytics */
+.bars { display: flex; flex-direction: column; gap: 5px; }
+.bar-row { display: grid; grid-template-columns: 120px 1fr 56px; align-items: center; gap: 8px; font-size: .78rem; }
+.bar-label { color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { background: var(--bg); border-radius: 3px; height: 12px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.bar-value { text-align: right; font-weight: 600; }
+.activity-row {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 7px 12px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 6px; font-size: .8rem;
+}
+.activity-when { color: var(--ink-faint); min-width: 74px; }
+.activity-what { font-weight: 600; }
+.activity-body { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ------------------------------------------------------------------ forms */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 9px; margin-bottom: 9px; }
+.field { display: flex; flex-direction: column; gap: 3px; font-size: .76rem; color: var(--ink-soft); }
+.field input {
+  padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: .85rem;
+}
+.field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+/* ------------------------------------------------------- heatmap + misc */
+.heatmap { display: flex; flex-direction: column; gap: 3px; }
+.heat-row { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 8px; }
+.heat-label { font-size: .72rem; color: var(--ink-faint); }
+.heat-cells { display: flex; gap: 2px; }
+.heat-cell { flex: 1; height: 15px; border-radius: 2px; background: var(--accent); min-width: 6px; }
+.heat-blocked { background: var(--ink-faint); }
+.digest {
+  white-space: pre-wrap; font-size: .8rem; line-height: 1.55; margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink);
+  max-height: 420px; overflow-y: auto;
+}
+.field select {
+  padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: .85rem;
+}
+
+/* ------------------------------------------------------ regenerate menu */
+.regen { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.persona-menu {
+  display: inline-flex; gap: 3px; flex-wrap: wrap; padding: 3px 6px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+}
+.field input[type="file"] { padding: 5px; font-size: .78rem; }
+
+/* ============================================================
+   Manual outreach — the operator's own reachouts, tasks and handoffs.
+
+   Deliberately quiet: this screen is worked at speed between calls, so colour
+   is reserved for the two things that genuinely change what you do next
+   (overdue, and a question the agent is blocked on).
+   ============================================================ */
+
+.tab-badge {
+  display: inline-block;
+  margin-left: 6px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--bad);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* --- ownership ------------------------------------------------ */
+
+.manual-owner {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  background: var(--panel);
+}
+
+.manual-owner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.manual-owner-icon {
+  font-size: 16px;
+  margin-right: 6px;
+}
+
+.manual-owner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+/* --- log a touch ---------------------------------------------- */
+
+.manual-log,
+.manual-next {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  background: var(--panel);
+}
+
+.manual-log-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.manual-log textarea {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.manual-log-more {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.manual-log-more label {
+  display: grid;
+  gap: 4px;
+}
+
+.manual-check {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.manual-check input {
+  margin-top: 3px;
+}
+
+.input-inline {
+  min-width: 220px;
+}
+
+.input-grow {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+/* --- task rows ------------------------------------------------ */
+
+.task-group {
+  margin-bottom: 22px;
+}
+
+.task-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.task-group-head h3 {
+  margin: 0;
+}
+
+.task-list {
+  display: grid;
+  gap: 8px;
+}
+
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  background: var(--panel);
+}
+
+/* The one piece of colour that earns its place: something is late. */
+.task-row.task-overdue {
+  border-left-color: var(--bad);
+}
+
+.task-main {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.task-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* A business name that opens its lead. Styled as text, not a button, so the
+   task list still reads as a list rather than a row of controls. */
+.link-btn {
+  border: none; background: none; padding: 0; font: inherit; font-weight: 600;
+  color: var(--ink); cursor: pointer; text-decoration: underline;
+  text-decoration-style: dotted; text-underline-offset: 3px;
+}
+.link-btn:hover { text-decoration-style: solid; }
+
+.task-when { font: inherit; font-size: .78rem; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); }
+
+.task-actions,
+.task-answer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.task-answer {
+  flex: 1 1 320px;
+}
+
+/* --- timeline -------------------------------------------------- */
+
+.timeline {
+  display: grid;
+  gap: 2px;
+}
+
+.tl-entry {
+  display: flex;
+  gap: 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--line);
+}
+
+/* Who did it, at a glance, without reading a word. */
+.tl-entry.tl-operator {
+  border-left-color: var(--warn);
+}
+.tl-entry.tl-agent {
+  border-left-color: var(--accent);
+}
+.tl-entry.tl-lead {
+  border-left-color: var(--good);
+}
+
+.tl-gutter {
+  width: 18px;
+  text-align: center;
+  flex: 0 0 auto;
+}
+
+.tl-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.tl-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tl-text {
+  margin-top: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.manual-panel h3 {
+  margin-bottom: 8px;
+}
+
+/* --- channel board, ladder, findings, escalation ---------------- */
+/* Added with the multi-channel manual loop. The channel table is the one place
+   in the console that is genuinely comparative — an operator reads DOWN the
+   Replies column to decide where to go next — so it keeps aligned numeric
+   columns and resists collapsing into cards on narrow screens (it scrolls
+   sideways instead, which preserves the comparison). */
+
+.channel-board {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  background: var(--panel);
+}
+
+.chan-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.chan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.chan-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
+  padding: 6px 8px;
+  white-space: nowrap;
+}
+
+.chan-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.chan-table th.num,
+.chan-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A channel with nothing on file is still listed — that absence is the answer
+   to "why haven't we tried Instagram" — but it must not compete for attention
+   with the rows you can actually act on. */
+.chan-dead td {
+  opacity: 0.55;
+}
+
+.chan-icon {
+  margin-right: 6px;
+}
+
+.chan-id code {
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.chan-replied {
+  color: var(--good);
+}
+
+.chan-table select {
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.chan-stats {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.chan-stats-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.chan-stats-head h3 {
+  margin: 0;
+}
+
+/* --- the ladder card ------------------------------------------- */
+
+.ladder-card {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.ladder-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.ladder-body {
+  margin-bottom: 8px;
+}
+
+.ladder-next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ladder-arrow {
+  font-size: 14px;
+}
+
+.ladder-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* --- findings -------------------------------------------------- */
+
+.findings {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  display: grid;
+  gap: 14px;
+}
+
+.findings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.findings-grid label {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.findings-objections {
+  display: grid;
+  gap: 6px;
+}
+
+.chip-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* Objections are tapped, not typed, so the chips have to read as a multi-select
+   at a glance — an unselected chip that looks like a button gets clicked once
+   and abandoned. */
+.chip {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chip-on {
+  background: var(--info-bg);
+  border-color: var(--info);
+  color: var(--info);
+  font-weight: 600;
+}
+
+.manual-check-inline {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.next-echo {
+  margin: 4px 0 0;
+}
+
+/* --- the escalation strip on a task ----------------------------- */
+/* Sits ABOVE the task's own text: "The agent sends this in 3 hours" outranks the
+   title of the task in every case where it is showing at all. */
+
+.esc-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.esc-armed {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+}
+
+.esc-blocked {
+  background: var(--warn-bg);
+  border-color: var(--warn);
+}
+
+.esc-sent {
+  background: var(--info-bg);
+  border-color: var(--info);
+}
+
+/* The escalation banner. Deliberately quiet when armed and quieter still when
+   off: it is a standing statement of policy, not an alert. It earns its place by
+   being present at all — a system that sends on your behalf must say so where
+   you work, not only in a config file. */
+.esc-banner {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 16px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--info);
+  background: var(--info-bg);
+  font-size: 12px;
+}
+
+.esc-banner-off {
+  border-color: var(--line);
+  background: var(--bg);
+}

@@ -1,0 +1,28 @@
+# Intent: referral — lead wants to refer / mention someone
+intent_key: referral
+description: |
+  Lead offers to refer a friend/another bakery, or mentions someone who might be interested.
+  Thank them warmly, make the intro frictionless.
+triggers:
+  - "refer karna"
+  - "referral"
+  - "kisi aur ko bata"
+  - "my friend"
+  - "mere dost"
+  - "ek aur store"
+  - "introduce you"
+  - "jaan pehchan"
+  - "recommend kar dunga"
+  - "kisi ko bhej"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Thank you! Aap unhe hamara number de dijiye, ya unki permission se unka contact bhej dijiye.
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Bahut accha laga. Aap intro karwa dijiye, ya unhe hamara number de dijiye. Jo aapko theek lage.
+    channel_constraints: ["whatsapp", "any"]

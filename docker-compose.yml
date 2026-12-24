@@ -1,0 +1,91 @@
+# ContentStudio Outreach Agent — docker-compose
+# Runs the agent on a server that already has MongoDB and Redis. Set their
+# addresses in .env.
+
+services:
+  outreach-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: outreach-agent
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      # External webhook port (WhatsApp, docs portal events)
+      # Map to a public-facing port via Cloudflare tunnel or Caddy in front
+      - "4500:4500"
+    volumes:
+      # Mount config so YAML edits don't require rebuild
+      - ./config:/app/config:ro
+      # Persistent data (KB embeddings cache)
+      - ./data:/app/data
+      # Logs
+      - ./logs:/app/logs
+      # ── Backup subsystem (scripts/backup-nightly.sh + scripts/restore-drill.sh)
+      # These three are not optional extras: without them the nightly backup
+      # fails on its very first run even though the image now carries every
+      # binary, and TWO failed weekly drills set forced_shadow — which blocks
+      # ALL outbound dispatch (src/jobs/workers/backup.ts →
+      # engagement/whitelist-guard.ts). Paths mirror .env.example's defaults;
+      # override the host side together with BACKUP_LOCAL_ROOT / REDIS_DUMP_DIR.
+      #
+      # IMPORTANT: create each host directory BEFORE the first `up` and chown it
+      # to 1001:1001 (the image's `agent` user). Docker auto-creates a missing
+      # bind-mount source as root-owned, which the container cannot write to —
+      # producing exactly the silent nightly failure this mount exists to avoid.
+      #
+      # Backup destination: written by step [1/7] (mkdir -p) and pruned by the
+      # retention sweep in step [7/7], and read by the weekly restore drill.
+      - ${BACKUP_LOCAL_ROOT:-/srv/contentstudio/backups}:${BACKUP_LOCAL_ROOT:-/srv/contentstudio/backups}
+      # Redis RDB source: backup-nightly.sh hard-fails ("Redis dump is absent or
+      # empty") if <REDIS_DUMP_DIR>/dump.rdb is not readable. Read-only — the
+      # snapshot is produced by redis-cli BGSAVE against the Redis server, never
+      # written from this container.
+      - ${REDIS_DUMP_DIR:-/srv/contentstudio/redis}:${REDIS_DUMP_DIR:-/srv/contentstudio/redis}:ro
+      # GPG keyring: the nightly run encrypts to BACKUP_GPG_RECIPIENT and the
+      # weekly drill DECRYPTS, so the SECRET key must be present too — a
+      # public-key-only keyring passes the nightly and fails every drill. Mounted
+      # at $HOME/.gnupg (the image sets HOME=/home/agent) so gpg-agent can also
+      # create its sockets there. Must be 0700 and owned by 1001:1001.
+      - ./secrets/gnupg:/home/agent/.gnupg
+    networks:
+      - outreach-net
+    depends_on:
+      - mongo-check
+      - redis-check
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:4500/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # Sidecar health-check stubs to fail fast if external deps unreachable.
+  # Replace with proper connection checks in real deploy.
+  mongo-check:
+    image: mongo:7
+    container_name: outreach-agent-mongo-check
+    command:
+      - sh
+      - -c
+      - "echo 'Mongo reachability check — replace with actual ping' && exit 0"
+    networks:
+      - outreach-net
+
+  redis-check:
+    image: redis:7-alpine
+    container_name: outreach-agent-redis-check
+    command:
+      - sh
+      - -c
+      - "echo 'Redis reachability check — replace with actual ping' && exit 0"
+    networks:
+      - outreach-net
+
+networks:
+  outreach-net:
+    driver: bridge
+    # To join an existing network, use:
+    # external: true
+    # name: your-network

@@ -1,0 +1,66 @@
+# ============================================================
+# Intent: onboarding_welcome
+# Day 0 (2h after contract signed) — first onboarding message
+# ============================================================
+
+intent_key: onboarding_welcome
+description: |
+  First message after a customer signs up. Welcomes them warmly,
+  delivers their personalized docs portal access key, and links
+  them to the kickoff scheduler.
+  Always approval: review (per workflow.yaml).
+
+triggers: []          # not triggered by inbound — fired by workflow scheduler
+language: [en, hi, hinglish]
+
+variants:
+  - variant_letter: A
+    copy_template: |
+      Namaste {{first_name}}! Acme me {{business_name}} ka swagat hai.
+
+      Docs portal: docs.acme.example (key: `{{docs_access_key}}`)
+
+      Kickoff call ke liye free slots: {{three_slots}}. Kaunsa theek rahega?
+
+      Alex
+    language: hinglish
+    channel_constraints: [whatsapp, instagram, any]
+
+  - variant_letter: B_email
+    copy_template: |
+      Subject: Welcome to Acme
+
+      Hi {{first_name}},
+
+      Welcome to Acme. Here is what happens next for {{business_name}}:
+
+      1. Docs portal: https://docs.acme.example (key: `{{docs_access_key}}`)
+      2. Kickoff call. Open slots (IST):
+      {{formatted_slots_list}}
+      3. On the call we cover account setup, importing data from {{their_current_tool}}, and training.
+
+      Reply with the slot you prefer.
+
+      Alex
+    language: en
+    channel_constraints: [email]
+
+  - variant_letter: C_enterprise
+    copy_template: |
+      Namaste {{first_name}}, Acme chunne ke liye thank you.
+
+      Enterprise setup main khud dekhunga. Kya kal call kar sakta hu?
+
+      Docs portal: docs.acme.example (key: `{{docs_access_key}}`)
+
+      Alex
+    language: hinglish
+    channel_constraints: [whatsapp, any]
+
+# Template variables interpolated by the agent before send:
+#   {{first_name}}              from lead profile
+#   {{business_name}}           from lead profile
+#   {{docs_access_key}}         generated when transitioning to won
+#   {{three_slots}}             calculated from calendar.yaml
+#   {{formatted_slots_list}}    formatted for email
+#   {{their_current_tool}}      from sales conversation notes (e.g. "LedgerPro", "a spreadsheet")

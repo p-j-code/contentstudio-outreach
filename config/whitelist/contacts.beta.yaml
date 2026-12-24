@@ -1,0 +1,20 @@
+# ============================================================
+# AGENT_ENV=beta whitelist
+# Only people who agreed to receive test messages. Add them by hand.
+#
+# Quote phone numbers ("+91XXXXXXXXXX"). Without quotes YAML reads a number and
+# drops the "+". instagram_handles also accepts a quoted numeric IGSID, for a
+# person whose handle is not known yet.
+# ============================================================
+
+whatsapp_numbers: []
+
+instagram_handles: []
+
+email_addresses: []
+
+voice_numbers: []
+
+sms_numbers: []
+
+allow_any_internal_domain: false

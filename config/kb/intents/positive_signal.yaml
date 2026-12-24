@@ -1,0 +1,30 @@
+# Intent: positive_signal — lead sounds interested, ready to advance
+intent_key: positive_signal
+description: |
+  Lead signals interest / readiness ("sounds good", "let's do it", "interested").
+  Capitalize: move to a concrete next step (demo/slot) without over-pitching.
+triggers:
+  - "sounds good"
+  - "interested hu"
+  - "interested hai"
+  - "lets do it"
+  - "chalo karte hain"
+  - "ready hu"
+  - "kar lete hain"
+  - "this looks good"
+  - "achha lag raha"
+  - "aage badhte hain"
+  - "let's proceed"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Bahut accha! Agla step ek 15-minute walkthrough hai.
+      Is hafte Wed 6pm ya Thu 11:30am IST me se kya theek rahega?
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Bahut badhiya! Aap call par demo dekhna chahenge ya pehle ek short video?
+    channel_constraints: ["whatsapp", "any"]

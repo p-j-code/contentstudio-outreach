@@ -1,0 +1,33 @@
+template_family: direct_intro_email
+description: >
+  Sample copy. Introduces the sample product modules and asks one open
+  question. No link.
+angle: direct_intro
+applicable_when:
+  channel: email
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      A short introduction: Acme is bakery software with billing, inventory, custom orders and an online store. It can be set up for {{product_focus}}.
+
+      Which of these takes the most time for you today?
+
+      Acme team
+  - variant_letter: B
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Chhota sa parichay: Acme billing, inventory, custom orders aur online store ka software hai.
+
+      Inme se kis kaam me sabse zyada samay lagta hai?
+
+      Acme team

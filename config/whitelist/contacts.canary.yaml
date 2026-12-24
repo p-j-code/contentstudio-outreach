@@ -1,0 +1,22 @@
+# ============================================================
+# AGENT_ENV=canary whitelist
+# Canary works with real leads, so these lists decide who can be reached. They
+# ship empty. Never use a "*" wildcard here.
+#
+# Quote phone numbers ("+91XXXXXXXXXX"). Without quotes YAML reads a number and
+# drops the "+". instagram_handles also accepts a quoted numeric IGSID, for a
+# person whose handle is not known yet.
+# ============================================================
+
+whatsapp_numbers: []
+
+instagram_handles: []
+
+email_addresses: []
+
+voice_numbers: []
+
+sms_numbers: []
+
+# true also allows the addresses at INTERNAL_EMAIL_DOMAINS (src/config/loader.ts).
+allow_any_internal_domain: true

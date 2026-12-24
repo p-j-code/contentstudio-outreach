@@ -1,0 +1,30 @@
+# Intent: follow_up — lead following up on an earlier thread
+intent_key: follow_up
+description: |
+  Lead is checking back on an earlier conversation/promise. Pick up context,
+  answer their pending point, keep momentum with one next step.
+triggers:
+  - "following up"
+  - "any update"
+  - "koi update"
+  - "kya hua us"
+  - "update kya hai"
+  - "circling back"
+  - "humne baat ki thi"
+  - "pichli baat"
+  - "aapne bola tha"
+  - "wapas aaya"
+  - "as discussed"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Haan, yaad hai. Jahan ruke the wahin se aage badhte hain.
+      Kya is hafte koi slot theek rahega?
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Reminder ke liye thank you. Jo detail baaki hai woh aaj bhej denge. Koi aur sawaal ho toh saath me bhej dijiye.
+    channel_constraints: ["whatsapp", "any"]

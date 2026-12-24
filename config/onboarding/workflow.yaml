@@ -1,0 +1,207 @@
+# ============================================================
+# Customer Onboarding workflow
+# Triggered when a lead enters the `won` stage. Milestones run on a schedule.
+# Each has its own `approval`: review or auto. All are review here.
+# ============================================================
+
+onboarding_workflow:
+  # ---------- Default milestones ----------
+  default_milestones:
+
+    - id: day_0_welcome
+      day: 0
+      offset_unit: hours
+      offset: 2                            # 2 hours after won, not immediately
+      action: send_welcome_message
+      approval: review                     # first onboarding msg always reviewed
+      kb_intent: onboarding_welcome
+      includes:
+        - personalized_welcome
+        - docs_portal_full_access_key
+        - link_to_kickoff_scheduler
+        - what_to_expect_doc
+
+    - id: kickoff_call
+      day_range: [1, 3]
+      action: schedule_kickoff_call
+      meeting_type: deep_dive              # 45 min
+      approval: review
+      content_focus: their_demo_focus_modules
+
+    - id: data_migration_setup
+      day_range: [3, 7]
+      action: data_migration_support
+      approval: review
+      includes:
+        - migration_questionnaire
+        - schedule_import_sessions
+        - daily_checkins_via_preferred_channel
+
+    - id: first_training
+      day: 7
+      action: first_training_session
+      meeting_type: deep_dive
+      approval: review
+      content_focus: modules_they_cared_about_in_demos
+
+    - id: day_14_check
+      day: 14
+      action: progress_checkin
+      approval: review
+      kb_intent: onboarding_day_14_check
+      escalate_if:
+        - frustration_signals_detected
+        - usage_below_at_risk_threshold
+
+    - id: one_month_review
+      day: 30
+      action: one_month_review
+      approval: review                     # NPS prompt + feedback ask
+      kb_intent: onboarding_one_month_review
+      includes:
+        - usage_summary
+        - nps_question
+        - blockers_check
+        - referral_ask_if_nps_high
+
+    - id: quarterly_prep
+      day: 60
+      action: quarterly_review_prep
+      approval: review
+
+    - id: quarterly_review
+      day: 90
+      action: quarterly_review_meeting
+      meeting_type: deep_dive
+      approval: review
+
+    - id: monthly_usage_report
+      recurring: monthly
+      day_of_month: 1
+      action: usage_report
+      approval: review
+
+    - id: renewal_warmup
+      day: 335                             # 30 days before annual renewal
+      action: renewal_conversation_kickoff
+      approval: review
+      kb_intent: renewal_proposal_intro
+      includes:
+        - year_in_review
+        - usage_summary
+        - roi_calculation_if_data_permits
+        - next_year_tier_suggestion
+
+  # ---------- Tier-specific overrides ----------
+  tier_overrides:
+    Starter:
+      reduce_check_ins_to: [day_1, day_14, day_60]
+      skip:
+        - quarterly_review_meeting
+      max_meeting_minutes_total: 60        # cap onboarding meeting time
+
+    Growth:
+      use_default: true
+
+    Scale:
+      add_milestones:
+        - id: dedicated_success_session
+          day: 45
+          action: dedicated_success_session
+          meeting_type: deep_dive
+          approval: review
+        - id: quarterly_chai_camera
+          recurring: quarterly
+          action: in_person_chai_camera_review
+          meeting_type: chai_camera
+          condition: customer_in_pune_areas
+          approval: review
+
+    Enterprise:
+      assigned_to_founder_only: true          # every message is reviewed
+      add_milestones:
+        - id: founder_welcome_call
+          day: 1
+          action: founder_personal_welcome_call
+          meeting_type: phone_call
+          approval: review
+        - id: dedicated_monthly_review
+          recurring: monthly
+          action: dedicated_monthly_review
+          meeting_type: deep_dive
+          approval: review
+
+# ============================================================
+# Signal-driven state transitions
+# ============================================================
+onboarding_signals:
+  daily_usage_check:
+    source: product_api_login_events
+    healthy_threshold_logins_per_week: 5
+    at_risk_threshold_logins_per_week: 2
+    at_risk_consecutive_weeks: 2
+    cron: "0 6 * * *"                    # daily 6am IST
+
+  frustration_detection:
+    method: keyword_match_plus_sentiment
+    keyword_phrases:
+      - "not working"
+      - "kuch samjh nahi aa raha"
+      - "support se baat karna hai"
+      - "thakk gaya hu"
+      - "yeh kya hai"
+      - "kaam nahi kar raha"
+      - "bug hai"
+      - "broken"
+      - "waste of money"
+      - "paisa waste"
+      - "cancel karna hai"
+    on_detect:
+      - telegram_alert_loud
+      - pause_auto_responses_for_lead
+      - assign_to_founder_only
+      - log_to_at_risk_events_collection
+      - move_pipeline_stage_to: at_risk
+
+  expansion_signals:
+    - signal: same_module_heavy_use_3_months
+      detection: product_module_usage_metrics
+      action: queue_upsell_conversation
+      kb_intent: upsell_module_heavy_use
+
+    - signal: asks_about_new_module
+      detection: kb_intent_match[any_new_module_query]
+      action: queue_upsell_conversation
+      kb_intent: upsell_responding_to_module_interest
+
+    - signal: business_growth_mentioned
+      detection: planner_detected_signals.business_growth
+      action: queue_check_in
+
+    - signal: additional_staff_added_to_product
+      detection: product_api_user_count_increase
+      action: queue_upsell_conversation
+
+  referral_signals:
+    - condition_all:
+        - healthy_for_days: 60
+        - nps_score_minimum: 9
+      action: queue_referral_ask
+      approval: review
+      kb_intent: referral_program_ask
+      cap_per_year: 2                      # at most two asks a year
+
+  renewal_outcomes:
+    - if: customer_accepts_renewal
+      stage_to: healthy
+      kb_intent: renewal_accepted_acknowledgement
+    - if: customer_downgrades
+      stage_to: healthy
+      log_signal: downgrade_at_renewal
+      kb_intent: downgrade_acknowledged
+    - if: customer_churns_at_renewal
+      stage_to: churned
+      action:
+        - run_exit_interview                # async, lightweight, 3 questions
+        - log_churn_reason
+        - update_icp_negative_signals

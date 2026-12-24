@@ -1,0 +1,40 @@
+template_family: breakup_email
+description: >
+  Sample copy. Final touch when there has been no reply. Closes politely and
+  asks for nothing.
+angle: breakup
+applicable_when:
+  channel: email
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: founder_personal
+    language: en
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}},
+
+      I have not heard back, so I will stop writing here. If bakery software is ever useful to you, just reply to this email.
+
+      All the best,
+      Alex
+  - variant_letter: B
+    persona: founder_personal
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}},
+
+      Lagta hai abhi sahi samay nahi hai. Main aur message nahi bhejunga. Zaroorat ho toh is email par reply kar dijiye.
+
+      Alex
+  - variant_letter: C
+    persona: founder_personal
+    language: en
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}},
+
+      This is my last message. A short walkthrough is here if you want it later: acme.example/quick-demo. No reply needed.
+
+      Alex

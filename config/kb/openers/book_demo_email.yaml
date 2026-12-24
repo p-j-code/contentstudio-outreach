@@ -1,0 +1,43 @@
+template_family: book_demo_email
+description: >
+  Sample copy. Closing touch of the email-first sequence: offers a demo call.
+  A reply with a preferred time goes into the calendar booking flow.
+angle: book_demo
+applicable_when:
+  channel: email
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Would a 30-minute demo be useful? We can show how Acme handles stock and orders for {{product_focus}}.
+
+      Reply with a day and time that suits you and we will confirm a calendar slot.
+
+      Acme team
+  - variant_letter: B
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Kya ek 30-minute demo dekhna chahenge? Apna din aur time reply kar dijiye, hum calendar me slot confirm kar denge.
+
+      Acme team
+  - variant_letter: C
+    persona: brand_team
+    language: en
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      If a call does not suit you, there is a short recorded walkthrough here: acme.example/quick-demo
+
+      If you would like a live demo later, reply with a time and we will find a calendar slot.
+
+      Acme team

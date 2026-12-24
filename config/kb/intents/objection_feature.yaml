@@ -1,0 +1,31 @@
+# Intent: objection_feature — "does it even do X?" (feature doubt as objection)
+intent_key: objection_feature
+description: |
+  Lead doubts Acme handles a specific need (expiry dates, supplier payments, multi-branch, GST).
+  Confirm honestly only if in the modules list; never promise features that don't exist.
+triggers:
+  - "does it support"
+  - "kya isme hota hai"
+  - "ye kar sakta hai"
+  - "expiry tracking"
+  - "supplier payment"
+  - "multi branch"
+  - "gst billing"
+  - "ye feature hai"
+  - "kya ye handle"
+  - "isme ye milega"
+  - "ye possible hai"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Haan, stock tracking, custom orders aur billing Acme me included hain.
+      Aapko exactly kya chahiye? Main check karke bata dunga.
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Accha sawaal. Thoda detail bataiye ki yeh feature kaise use karna hai.
+      Agar abhi available nahi hai toh main saaf bata dunga.
+    channel_constraints: ["whatsapp", "any"]

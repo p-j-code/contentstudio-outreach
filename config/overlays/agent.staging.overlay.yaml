@@ -1,0 +1,41 @@
+# ============================================================
+# AGENT_ENV=staging overlay
+# Real APIs, test accounts, whitelisted contacts only.
+# ============================================================
+
+volume:
+  daily_lead_intake_cap: 10
+  weekly_intake_cap: 50
+
+ai:
+  cost_ceiling_inr_per_day: 200
+
+shadow_mode: false
+daily_send_cap: 20
+
+# Email is the only channel wired for sending. To try WhatsApp here first, you
+# need a verified Meta business account and an approved template. Then add:
+#
+#   outreach:
+#     whatsapp:
+#       enabled: true
+#     live_adapters: [email, whatsapp]
+#
+# The whitelist in guardSend() still applies, so only numbers you list there can
+# be messaged.
+
+# Checks template approval, number quality and messaging limits before each
+# WhatsApp send.
+platform_monitor:
+  enabled: true
+
+monitoring:
+  health_checks:
+    - url: https://acme.example
+      interval_min: 30
+
+# Few-shot retrieval stays idle until a brand has `min_traces` won post-mortems
+# (config/agent.yaml).
+learning:
+  few_shot_retrieval:
+    enabled: true

@@ -1,0 +1,33 @@
+template_family: warm_compliment_email
+description: >
+  Sample copy. First person, written by the founder persona. One open
+  question. No link.
+angle: warm_compliment
+applicable_when:
+  channel: email
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: founder_personal
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}},
+
+      I am Alex from Acme. I was looking at your {{product_focus}} and wanted to say hello.
+
+      Do you use any software to run the bakery today, or is it mostly on paper?
+
+      Alex
+  - variant_letter: B
+    persona: founder_personal
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}},
+
+      Main Alex, Acme se. Aapki bakery ke baare me padha, isliye likh raha hu.
+
+      Aap bakery chalane ke liye koi software use karte hain?
+
+      Alex

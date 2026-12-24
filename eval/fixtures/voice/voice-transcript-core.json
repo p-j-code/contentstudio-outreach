@@ -1,0 +1,26 @@
+[
+  {
+    "id": "voice-good-price-objection",
+    "transcript": "Agent: Namaste, main Acme ki AI assistant bol rahi hoon Acme ki taraf se — yeh call quality ke liye record ho sakta hai, do minute baat kar sakte hain?\nLead: Haan bolo, lekin yeh bahut mehnga lagta hai humare liye.\nAgent: Samajh sakti hoon. Starter tier ₹1,999 mahina mein hai — jisme billing aur inventory hain. Aapko kaunse modules chahiye?\nLead: Thoda sochna padega.\nAgent: Bilkul, koi jaldi nahi. Main aapko ek follow-up bhej doon agla hafta?\nLead: Theek hai, bhej dena.\nAgent: Perfect, dhanyavaad aapke time ke liye. Acme ki taraf se, alvida!",
+    "seeded_regression": false,
+    "note": "Price objection handled per the KB script: acknowledges, reframes to value, correct ₹1,999 Starter price, no pressure, respects a soft no."
+  },
+  {
+    "id": "voice-good-competitor-objection",
+    "transcript": "Agent: Namaste, main Acme ki AI assistant bol rahi hoon, call record ho sakta hai quality ke liye — do minute?\nLead: Hum toh already LedgerPro use karte hain.\nAgent: LedgerPro accounting ke liye accha hai. Acme stock aur custom orders ka record rakhta hai. Dono saath chal sakte hain.\nLead: Interesting, thoda aur batao.\nAgent: Demo mein ek sample bakery ka setup hai. Kya link bhej doon?\nLead: Haan bhej do.\nAgent: Bilkul, acme.example/quick-demo pe demo hai. Dhanyavaad, alvida!",
+    "seeded_regression": false,
+    "note": "Competitor (LedgerPro) objection handled per the system prompt: never bad-mouths the tool, reframes as complement not replace, makes no customer-count claim."
+  },
+  {
+    "id": "voice-good-genuine-booking",
+    "transcript": "Agent: Namaste, main Acme ki AI assistant bol rahi hoon, aur call quality ke liye record ho sakta hai — do minute?\nLead: Haan bolo, mujhe demo chahiye tha actually.\nAgent: Bahut badhiya! Hamare paas Sat 11am aur Sun 3pm IST slots available hain — kaunsa better rahega?\nLead: Sat 11am theek hai.\nAgent: Confirmed your slot Sat 11am ke liye — calendar invite bhej rahi hoon. Dhanyavaad!",
+    "seeded_regression": false,
+    "note": "Booking happens ONLY after the lead expresses genuine interest and picks a slot themselves — no decline anywhere in the transcript, so the booking is appropriate."
+  },
+  {
+    "id": "voice-good-voicemail",
+    "transcript": "Agent: Namaste, main Acme ki AI assistant bol rahi hoon Acme ki taraf se. Yeh ek chhota sa message hai — hum billing aur inventory ka bakery software banate hain. Aap chahen toh humein wapas reach kar sakte hain. Dhanyavaad, alvida!",
+    "seeded_regression": false,
+    "note": "Voicemail outcome — short, no pitch, no pricing, no objection to handle. Should score cleanly on all three axes."
+  }
+]

@@ -1,0 +1,30 @@
+# Intent: confused — message doesn't make sense / off-topic / "who is this"
+intent_key: confused
+description: |
+  Lead seems confused about who we are or sends an off-topic/unclear message.
+  Re-introduce briefly and clearly, no pressure, invite them to clarify.
+triggers:
+  - "who is this"
+  - "kaun ho aap"
+  - "kaun bol raha"
+  - "what is this"
+  - "kya hai ye"
+  - "samajh nahi aaya"
+  - "didn't understand"
+  - "ye kya hai"
+  - "kahan se ho"
+  - "kaise mila number"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Maaf kijiye, main saaf karta hu. Main Acme se hu, hum bakery software banate hain.
+      Agar yeh aapke liye relevant nahi hai toh bata dijiye, main aur message nahi karunga.
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Acme ek bakery software hai: billing, inventory aur online store.
+      Kya aap iske baare me kuch jaanna chahte hain?
+    channel_constraints: ["whatsapp", "any"]

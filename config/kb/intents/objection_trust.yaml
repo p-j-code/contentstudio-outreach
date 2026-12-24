@@ -1,0 +1,32 @@
+# Intent: objection_trust — doubts about reliability / track record / team size
+intent_key: objection_trust
+description: |
+  Lead is unsure Acme is reliable / established / has real customers.
+  Never invent customer names or numbers. Offer a sample setup to look at.
+triggers:
+  - "who else uses"
+  - "kaun use karta hai"
+  - "customer base"
+  - "kitne customers"
+  - "how many clients"
+  - "kaun kaun use"
+  - "are you reliable"
+  - "bharosa kaise"
+  - "new company"
+  - "naya hai kya"
+  - "kitne purane ho"
+  - "track record"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Accha sawaal. Hum customers ke naam bina permission share nahi karte.
+      Aap demo account me apne sample data ke saath sab check kar sakte hain. Kya link bhej du?
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Sahi sawaal hai. Aapka data aapke control me rehta hai aur kabhi bhi export ho sakta hai.
+      Kya aap ek sample bakery ka setup dekhna chahenge?
+    channel_constraints: ["whatsapp", "any"]

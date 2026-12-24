@@ -1,0 +1,91 @@
+# ============================================================
+# Approval matrix — who sends a message at each stage.
+#
+#   review      a person approves it in Telegram or the ops console
+#   auto        sent without approval (guardSend, whitelist, caps still apply)
+#
+# Every stage is `review` here. Change a stage to `auto` only when you accept
+# that nobody reads the message before it goes out.
+#
+# When a review times out, `on_timeout` decides what happens:
+#   escalate    alert the operator again (bounded), never drop, never send
+#   skip        discard the draft
+#   auto        send the draft without approval
+# ============================================================
+
+approval_matrix:
+  first_touch_cold:
+    mode: review
+    timeout_hours: 4
+    on_timeout: escalate
+  first_touch_warm_referral:
+    mode: review
+  reply_engagement:
+    mode: review
+  pricing_question:
+    mode: review
+  objection_unknown:
+    mode: review
+  objection_known_in_kb:
+    mode: review
+  demo_link_share:
+    mode: review
+  meeting_booking_attempt:
+    mode: review
+  meeting_confirmation:
+    mode: review
+  post_demo_followup_24h:
+    mode: review
+    timeout_hours: 12
+    on_timeout: escalate
+  post_demo_followup_3d:
+    mode: review
+    timeout_hours: 24
+    on_timeout: escalate
+  silent_lead_nudge:
+    mode: review
+  founder_persona_message:
+    mode: review
+  dev_commitment_to_customer:
+    mode: review
+
+  # ---- Always reviewed, whatever this file says ----
+  # The code that creates these drafts sets approval.mode to review itself. They
+  # are listed so an operator can see every stage in one place. Do not give them
+  # `on_timeout: auto`: the timeout sweep does read this file.
+  proposal_share:
+    mode: review
+  payment_link_share:
+    mode: review
+  no_show_rebook:
+    mode: review
+  at_risk_save_play:
+    mode: review
+  upgrade_nudge:
+    mode: review
+  # Any discount wording in a draft forces a review
+  # (src/conversation/price-guard.ts).
+  discount_offer:
+    mode: review
+
+  # Each onboarding milestone reads its own `approval` field in
+  # config/onboarding/workflow.yaml.
+  onboarding_milestone:
+    mode: review
+
+global_overrides:
+  low_confidence_threshold: 0.70
+  high_value_lead_threshold: 80
+  kill_switch: false
+  # 0 = every discount needs a person's approval.
+  max_auto_discount_pct: 0
+
+learning_promotions:
+  # When enabled, a stage switches itself from review to auto after this many
+  # approvals in a row without an edit. Off by default. Undo a switch with
+  # `/approval revert`.
+  auto_flip_to_auto_after:
+    enabled: false
+    consecutive_approvals: 30
+    approval_rate_min: 0.95
+    sample_window_days: 14

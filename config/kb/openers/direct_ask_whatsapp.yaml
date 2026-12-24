@@ -1,0 +1,25 @@
+template_family: direct_ask_whatsapp
+description: >
+  Sample copy for an open WhatsApp window. Two short paragraphs and one
+  question. No link.
+angle: direct_ask
+applicable_when:
+  channel: whatsapp
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}} team, Acme is bakery software for billing, inventory and custom orders. It can be set up for {{product_focus}}.
+
+      Would a 15-minute walkthrough this week be useful?
+  - variant_letter: B
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team, Acme se billing aur inventory ek jagah manage hote hain.
+
+      Kya is hafte ek chhota demo dekhna chahenge?

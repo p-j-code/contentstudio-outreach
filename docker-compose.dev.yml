@@ -1,0 +1,52 @@
+# ContentStudio Outreach Agent — LOCAL DEV docker-compose
+#
+# This file is for local development on your laptop ONLY. It runs real
+# Mongo and Redis containers bound to localhost so `npm run dev` (running
+# on your machine) can connect at:
+#   MONGODB_URI=mongodb://localhost:27017
+#   REDIS_URL=redis://localhost:6379
+#
+# docker-compose.yml is for a server that already has Mongo and Redis. Do not
+# use this file there.
+#
+# Usage:
+#   docker compose -f docker-compose.dev.yml up -d
+#   docker compose -f docker-compose.dev.yml ps
+#   docker compose -f docker-compose.dev.yml down       # stop, keep data
+#   docker compose -f docker-compose.dev.yml down -v    # stop, wipe data
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: outreach-dev-mongo
+    restart: unless-stopped
+    ports:
+      # Bind ONLY to 127.0.0.1 so no one on your local network can reach it.
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - outreach-dev-mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: outreach-dev-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - outreach-dev-redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  outreach-dev-mongo-data:
+  outreach-dev-redis-data:

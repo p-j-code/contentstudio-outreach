@@ -1,0 +1,35 @@
+# Intent: feature_question — neutral question about a module/capability
+intent_key: feature_question
+description: |
+  Lead asks how a specific module/capability works (not a doubt, just info).
+  Answer concisely, ground in real modules, offer to show it.
+triggers:
+  - "how does inventory"
+  - "inventory kaise"
+  - "billing kaise kaam"
+  - "custom orders kaise"
+  - "online store kaise"
+  - "kaise kaam karta hai"
+  - "how does it work"
+  - "what modules"
+  - "konse modules"
+  - "billing kya hai"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Acme me billing, inventory, custom orders aur online store hain.
+      Aap kis module ke baare me jaanna chahte hain?
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B_email
+    language: hinglish
+    copy_template: |
+      Hi {first_name},
+
+      Acme has four modules: billing, inventory, custom orders and an online store.
+
+      Tell us which one you want to know about, or see the short walkthrough: https://acme.example/quick-demo
+
+      Alex
+    channel_constraints: ["email"]

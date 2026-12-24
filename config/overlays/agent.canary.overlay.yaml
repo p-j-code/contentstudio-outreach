@@ -1,0 +1,45 @@
+# ============================================================
+# AGENT_ENV=canary overlay
+# Real APIs and real leads, with one live channel and a small limit.
+#
+#   - Email is the only channel that really sends.
+#   - WhatsApp, Instagram and voice stay in shadow: guardSend holds the draft for
+#     a person to send by hand, and voice calls are simulated.
+#   - At most 5 sends a day (daily_send_cap).
+#   - config/whitelist/contacts.canary.yaml lists who can be reached. It is empty
+#     until you add someone.
+#   - /pause stops all sending and /resume starts it again.
+# ============================================================
+
+volume:
+  daily_lead_intake_cap: 5
+  weekly_intake_cap: 30
+
+ai:
+  cost_ceiling_inr_per_day: 150
+
+# Shadow mode is lifted globally and set per channel below, so only email is
+# really sent.
+shadow_mode: false
+
+# Hard cap on outbound sends per day, applied on the strict side by
+# effectiveDailyCap() → incrementSendCounter(). 5/day is the canary safety ceiling.
+daily_send_cap: 5
+
+outreach:
+  # The only channel that really sends in canary.
+  email:
+    enabled: true
+    shadow_in_nonprod: false      # real Resend send (guardSend + cap + whitelist still apply)
+  # WhatsApp / Instagram stay in shadow — drafts queue to Telegram, never transmit.
+  whatsapp:
+    shadow_in_nonprod: true
+  instagram:
+    shadow_in_nonprod: true
+  # Voice calls are simulated. Before you change this: check the calling rules
+  # that apply to you, list every number under voice_numbers in
+  # config/whitelist/contacts.canary.yaml, set outreach.voice.enabled and the
+  # VOICE_* variables, and review every transcript. If you also enable
+  # selector_enabled, max_selector_calls_per_day must be 5 or less.
+  voice:
+    shadow_in_nonprod: true

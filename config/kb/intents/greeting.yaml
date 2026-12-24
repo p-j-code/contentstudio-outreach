@@ -1,0 +1,29 @@
+# Intent: greeting — hi/hello with no substantive content yet
+intent_key: greeting
+description: |
+  Lead just said hi/hello/namaste, no real content. Warm one-liner that opens
+  with something useful, not "how are you". One light question.
+triggers:
+  - "hello"
+  - "hii"
+  - "hii there"
+  - "hey there"
+  - "namaste"
+  - "namaskar"
+  - "good morning"
+  - "good evening"
+  - "kaise ho"
+  - "hi there"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      Hi! Main Acme se hu. Hum billing aur inventory ka bakery software banate hain.
+      Aap abhi yeh kaise manage karte hain?
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Hello! Main kis cheez me help kar sakta hu: billing, inventory ya online store?
+    channel_constraints: ["whatsapp", "any"]

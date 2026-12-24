@@ -1,0 +1,45 @@
+# ============================================================
+# Backup config
+# ============================================================
+
+backup:
+  schedule:
+    nightly_cron: "0 2 * * *"               # 02:00 IST daily
+    weekly_restore_drill_cron: "0 3 * * 0"  # Sun 03:00 IST
+
+  local:
+    bay2_root: /srv/contentstudio/backups
+    retention:
+      daily: 7
+      weekly: 4
+      monthly: 12
+
+  offsite:
+    provider: cloudflare_r2
+    bucket: contentstudio-backups
+    rclone_remote_name: r2
+    retention:
+      daily: 30
+      monthly: 12
+
+  encryption:
+    enabled: true
+    gpg_recipient: "<your_gpg_key_id>"      # set this to your GPG key ID/email
+
+  alerting:
+    success_chat_silent: true               # silent after first week
+    failure_chat_loud: true
+    auto_shadow_after_restore_drill_failures: 2
+
+  validation:
+    spot_check_records: 10
+    cleanup_drill_db: true
+    must_pass:
+      - leads_count_at_least_1
+      - latest_message_timestamp_within_48h
+      - approvals_count_at_least_1
+
+  external_hdd:
+    enabled: false                          # opt-in belt-and-suspenders
+    mount_path: /Volumes/BackupDrive
+    weekly_cron: "0 4 * * 0"                # Sun 04:00 IST (after restore drill)

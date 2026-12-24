@@ -1,0 +1,107 @@
+# ============================================================
+# Outbound accounts — phone numbers, IG handles, email addresses
+# Per-channel, per-account routing rules
+# ============================================================
+
+accounts:
+  wa_official:
+    id: wa_official
+    type: whatsapp_cloud_api
+    phone_number_id: ${WHATSAPP_OFFICIAL_PHONE_NUMBER_ID}
+    role: [tier_a_outbound, warm_followup, meeting_ops]
+    daily_cap: 80
+    persona: brand_team
+    working_hours: { start: "10:00", end: "20:00", tz: "Asia/Kolkata" }
+    sequence_timing_days: [0, 2, 5, 10]
+
+  wa_extra:
+    id: wa_extra
+    type: whatsapp_cloud_api
+    phone_number_id: ${WHATSAPP_EXTRA_PHONE_NUMBER_ID}
+    role: [founder_touch, failover]
+    daily_cap: 30
+    persona: founder_personal
+    working_hours: { start: "11:00", end: "21:00", tz: "Asia/Kolkata" }
+    sequence_timing_days: [0, 3, 8]
+
+  ig_brand:
+    id: ig_brand
+    type: instagram
+    handle: acme_demo_store
+    role: [tier_a_outbound]
+    daily_cap_dm: 12
+    daily_cap_comments: 20
+    persona: brand_team
+    api_mode: graph_api
+    sequence_timing_days: [0, 3, 7]
+
+  ig_founder:
+    id: ig_founder
+    type: instagram
+    handle: acme_founder_demo
+    role: [founder_touch]
+    daily_cap_dm: 6
+    daily_cap_comments: 10
+    persona: founder_personal
+    api_mode: manual_send
+    sequence_timing_days: [0, 4, 10]
+
+  ig_specialist:
+    id: ig_specialist
+    type: instagram
+    handle: acme_demo_studio
+    role: [experimental, vertical_outreach]
+    daily_cap_dm: 10
+    daily_cap_comments: 15
+    persona: product_specialist
+    api_mode: manual_send
+    sequence_timing_days: [0, 3, 7]
+
+  email_cold:
+    id: email_cold
+    type: email
+    address: hello@outreach.acme-mail.example
+    role: [cold_outbound]
+    daily_cap: 80
+    warmup_curve:
+      week_1: 15
+      week_2: 30
+      week_3: 50
+      week_4_plus: 80
+    persona: brand_team
+
+  email_warm:
+    id: email_warm
+    type: email
+    address: founder@outreach.acme-mail.example
+    role: [warm_followup, meeting_ops, founder_touch]
+    daily_cap: 150
+    persona: founder_personal
+
+  # ---- Voice (Exotel + Vapi) ----
+  # The outbound cold-call account. `working_hours` here IS the voice call-time
+  # window enforced by the pre-dial compliance gate (voicePreDialCheck →
+  # isWithinCallWindow) — kept intentionally narrower than the WhatsApp windows so
+  # cold voice calls only land in comfortable daytime hours. `daily_cap` is the
+  # per-account atomic daily cap (incrementSendCounter); the per-LEAD attempt cap is
+  # separate (config/agent.yaml → outreach.voice.per_lead_attempt_cap). The caller
+  # ID used to dial is VOICE_TELEPHONY_CALLER_ID (.env), NOT this identifier.
+  # this file has no per-env overlay, so `daily_cap: 40` below
+  # is the SAME value in every env. Canary's own ≤5/day real-call ceiling comes
+  # from `daily_send_cap: 5` in config/overlays/agent.canary.overlay.yaml, which
+  # effectiveDailyCap() (account-selector.ts) applies on the strict side
+  # (Math.min) regardless of this account's own cap — no separate voice cap
+  # mechanism, and no edit needed here per env.
+  voice_agent:
+    id: voice_agent
+    type: voice
+    handle: acme_voice_agent
+    role: [tier_a_outbound, warm_followup]
+    daily_cap: 40
+    persona: brand_team
+    working_hours: { start: "10:00", end: "19:00", tz: "Asia/Kolkata" }
+    sequence_timing_days: [0, 3, 8]
+
+routing_rule: |
+  Sticky once messaged. Account chosen per outreach by:
+    role_match × (1 - cap_used_today) × historical_success_for_icp_segment

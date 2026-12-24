@@ -1,0 +1,34 @@
+template_family: soft_intro_email
+description: >
+  Sample copy. First email: a short introduction and one question. Variant B
+  needs only the business name, so a lead with little data still gets a valid
+  message.
+angle: soft_intro
+applicable_when:
+  channel: email
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      We came across your bakery and your {{product_focus}}. We make Acme, bakery software for billing, inventory and custom orders.
+
+      How do you manage these today? If it is relevant, we are happy to tell you more.
+
+      Acme team
+  - variant_letter: B
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Hum Acme banate hain, jo billing, inventory aur custom orders ka bakery software hai.
+
+      Aap abhi yeh kaise manage karte hain? Relevant ho toh hum aur jaankari bhej denge.
+
+      Acme team

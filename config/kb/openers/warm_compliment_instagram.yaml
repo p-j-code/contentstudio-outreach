@@ -1,0 +1,20 @@
+template_family: warm_compliment_instagram
+description: >
+  Sample copy for an Instagram reply. One or two sentences.
+angle: warm_compliment
+applicable_when:
+  channel: instagram
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: founder_personal
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hey {{business_name}}, Alex from Acme here. I liked the {{product_focus}} on your page. Do you run the bakery on any software today?
+  - variant_letter: B
+    persona: founder_personal
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hey {{business_name}}, main Alex, Acme se. Aap bakery ki billing abhi kaise karte hain?

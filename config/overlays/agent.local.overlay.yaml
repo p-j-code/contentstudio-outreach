@@ -1,0 +1,36 @@
+# ============================================================
+# AGENT_ENV=local overlay
+# Applied on top of agent.yaml when AGENT_ENV=local.
+# For local development. Combine with .env: AI_PROVIDER_MODE=mock + DRY_RUN=true
+# ============================================================
+
+volume:
+  daily_lead_intake_cap: 5
+  weekly_intake_cap: 25
+
+ai:
+  cost_ceiling_inr_per_day: 50            # tiny — should be ₹0 in mock mode
+
+monitoring:
+  health_checks: []                       # skip URL pings locally
+
+concurrency:
+  inbound_messages: 2                     # easier to follow logs
+  outbound_sends: 1
+  discovery: 1
+  enrichment: 1
+  embedding: 1
+  analytics: 1
+  telegram: 2
+  docs_events: 1
+
+# Local work stays offline: a lead's own website is not requested.
+enrichment:
+  website_profile:
+    enabled: false
+  channel_validation:
+    check_website: false
+
+shadow_mode: false
+
+# daily_send_cap deliberately not set — DRY_RUN env var handles it

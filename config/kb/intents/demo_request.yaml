@@ -1,0 +1,60 @@
+# ============================================================
+# Intent: demo_request
+# When a lead asks for a demo, walkthrough, or to see the product
+# ============================================================
+
+intent_key: demo_request
+description: |
+  Lead wants a demo. Trigger meeting-booking flow.
+  Send guided-demo link + offer calendar slots in lead's tone.
+
+triggers:
+  - "can i see"
+  - "demo dikhao"
+  - "demo dikha do"
+  - "show me"
+  - "walkthrough"
+  - "lets schedule"
+  - "schedule a call"
+  - "book a demo"
+  - "kaise dikhega"
+  - "how does it look"
+  - "tour"
+  - "live demo"
+
+language:
+  - en
+  - hi
+  - hinglish
+
+variants:
+  - variant_letter: A
+    copy_template: |
+      Bilkul! Chhota walkthrough yahan hai: acme.example/quick-demo
+
+      Live demo ke liye Wed 6pm ya Thu 11:30am IST me se kya theek rahega?
+    language: hinglish
+    channel_constraints: ["whatsapp", "instagram", "any"]
+
+  - variant_letter: B
+    copy_template: |
+      Zaroor. Is hafte ke free slots: Wed 6pm, Thu 11:30am, Sat 11am (IST).
+
+      Aap kaunsa slot lena chahenge?
+    language: hinglish
+    channel_constraints: ["whatsapp", "any"]
+
+  - variant_letter: C_email
+    copy_template: |
+      Hi {first_name},
+
+      Here are two ways to see Acme:
+
+      1. A short video: https://acme.example/quick-demo
+      2. A 20-minute live demo. Open slots (IST): Wed 6:00 PM, Thu 11:30 AM, Sat 11:00 AM
+
+      Which do you prefer? We will send a calendar invite.
+
+      Alex
+    language: en
+    channel_constraints: ["email"]

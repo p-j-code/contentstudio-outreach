@@ -1,0 +1,71 @@
+{
+  "name": "contentstudio-outreach",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Outreach agent for ContentStudio: finds leads, drafts messages and sends them after a person approves.",
+  "license": "MIT",
+  "author": "Prem Jethwa",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "npm run build && node tests/run.mjs",
+    "test:unit": "npm run build && node tests/run.mjs unit",
+    "test:integration": "npm run build && node tests/run.mjs integration",
+    "test:safety": "npm run build && node tests/run.mjs safety",
+    "eval": "tsc && node --import ./tests/helpers/eval-env-bootstrap.mjs dist/scripts/eval.js",
+    "preflight": "tsc && node dist/scripts/preflight-check.js",
+    "migrate:contacts": "tsc && node dist/scripts/migrate-contacts.js",
+    "migrate:conversation-index": "tsc && node dist/scripts/migrate-conversation-index.js",
+    "migrate:conversation-score-dedupe": "tsc && node dist/scripts/migrate-conversation-score-dedupe.js",
+    "migrate:brand": "tsc && node dist/scripts/migrate-add-brand.js",
+    "build:indexes": "tsc && node dist/scripts/build-indexes.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.30.1",
+    "@google/generative-ai": "^0.21.0",
+    "axios": "^1.19.0",
+    "bullmq": "^6.9.1",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.2.1",
+    "googleapis": "^173.0.0",
+    "ioredis": "^5.4.2",
+    "mongoose": "^9.13.6",
+    "openai": "^7.82.1",
+    "parse5": "^8.1.1",
+    "pino": "^9.5.0",
+    "pino-pretty": "^13.0.0",
+    "resend": "^6.51.2",
+    "svix": "^1.95.1",
+    "telegraf": "^4.16.3",
+    "yaml": "^2.6.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "eslint": "^10.8.0",
+    "mongodb-memory-server": "^11.1.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.65.0"
+  },
+  "overrides": {
+    "gaxios": "7.3.0"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "4.4.29",
+      "downloadDir": ".cache/mongodb-memory-server"
+    }
+  }
+}

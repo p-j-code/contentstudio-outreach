@@ -1,0 +1,28 @@
+# Intent: competitor_compare — comparing Acme with another product.
+# LedgerPro is an invented name. Add the products your own leads mention.
+intent_key: competitor_compare
+description: |
+  Lead already uses or is comparing a competitor. Never call them bad —
+  acknowledge it, say what Acme adds, and that both can run side by side.
+triggers:
+  - "already use ledgerpro"
+  - "ledgerpro se better"
+  - "ledgerpro vs"
+  - "compared to"
+  - "kyun switch karu"
+  - "why switch"
+  - "already using"
+language: [en, hi, hinglish]
+variants:
+  - variant_letter: A
+    language: hinglish
+    copy_template: |
+      LedgerPro accounting ke liye accha hai. Acme stock, custom orders aur billing ko ek record me rakhta hai.
+      Aap abhi kaunsa kaam alag se karte hain?
+    channel_constraints: ["whatsapp", "instagram", "any"]
+  - variant_letter: B
+    language: hinglish
+    copy_template: |
+      Accha hai ki aapke paas pehle se ek system hai. Acme uske saath bhi chal sakta hai.
+      Kya koi cheez hai jo abhi missing lagti hai?
+    channel_constraints: ["whatsapp", "any"]

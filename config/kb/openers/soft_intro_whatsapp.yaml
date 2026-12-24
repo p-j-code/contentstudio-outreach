@@ -1,0 +1,16 @@
+template_family: soft_intro_whatsapp
+description: >
+  Sample copy for an open WhatsApp window. A short introduction. No link.
+angle: soft_intro
+applicable_when:
+  channel: whatsapp
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team, hum Acme se hain. Hum billing aur inventory ka bakery software banate hain.
+
+      Kya aap iske baare me aur jaanna chahenge?

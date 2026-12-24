@@ -1,0 +1,101 @@
+# ============================================================
+# Calendar and meeting booking — sample schedule
+# ============================================================
+
+calendar:
+  # Calendars to read free/busy from. Every id must be readable by the
+  # GOOGLE_CALENDAR_* account. If one is not, slot lookup fails closed: the reply
+  # is still drafted, but without booking slots.
+  read_calendars:
+    - founder@acme.example
+  primary_source: founder@acme.example
+
+  # New events are created here.
+  write_to: founder@acme.example
+  default_meeting_organizer: founder@acme.example
+
+  timezone: Asia/Kolkata
+
+  # Minimum notice before a meeting. Meeting types below can override it.
+  min_advance_notice_business_days: 5
+  max_advance_days: 30
+
+  bookable_hours:
+    sat:
+      - window: "10:00-19:00"
+        priority: primary
+        meeting_types_allowed: [phone_call, online_meeting, deep_dive, chai_camera]
+
+    sun:
+      - window: "10:00-19:00"
+        priority: primary
+        meeting_types_allowed: [phone_call, online_meeting, deep_dive, chai_camera]
+
+    mon-fri:
+      # Short window for urgent requests
+      - window: "13:00-14:00"
+        priority: urgent_only
+        min_deal_weight: 70
+        max_per_week: 2
+        meeting_types_allowed: [phone_call, online_meeting]
+        lead_facing_label: "lunch slot"
+
+      # Evening window for urgent requests
+      - window: "17:30-20:00"
+        priority: urgent_only
+        min_deal_weight: 70
+        max_per_week: 3
+        meeting_types_allowed: [phone_call, online_meeting, deep_dive]
+        lead_facing_label: "evening slot"
+
+  buffer_before_min: 10
+  buffer_after_min: 15
+
+  # phone_call: short, needs less notice
+  # online_meeting: the default offer for new leads
+  # deep_dive: longer, for leads already in conversation
+  # chai_camera: an in-person meeting
+  meeting_types:
+    phone_call:
+      duration_min: 15
+      channel: "phone"
+      flexibility: high
+      min_advance_notice_business_days: 3
+      default_for_lead_pressing_for_speed: true
+
+    online_meeting:
+      duration_min: 30
+      channel: "Google Meet"
+      flexibility: highest
+      min_advance_notice_business_days: 5
+      default_for_new_demo_requests: true
+
+    deep_dive:
+      duration_min: 45
+      channel: "Google Meet"
+      flexibility: medium
+      min_advance_notice_business_days: 5
+      offer_when_deal_weight: ">= 50"
+
+    chai_camera:
+      duration_min: 60
+      channel: "in-person"
+      location_required: true
+      flexibility: low
+      min_deal_weight: 80
+      min_advance_notice_business_days: 7
+      offer_only_in_geos: ["Pune-Kothrud", "Pune-Baner", "Pune-Aundh", "Pune-Wakad", "Pune-Market-Road"]
+
+  max_meetings_per_day:
+    sat: 4
+    sun: 4
+    mon-fri: 2
+  max_meetings_per_week: 8
+
+  block_focus_tagged_events: true
+
+  # Lead-facing pacing rules
+  pacing:
+    suggest_phone_if_lead_pushes_for_this_week: true
+    fallback_to_phone_if_no_weekend_slots: true
+    proactively_mention_5d_notice_when_first_proposing: true

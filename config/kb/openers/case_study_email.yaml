@@ -1,0 +1,45 @@
+template_family: case_study_email
+description: >
+  Sample copy. Describes a use case in general terms. It must never name a
+  customer or state a number that the knowledge base does not support.
+angle: case_study
+applicable_when:
+  channel: email
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      A bakery selling {{product_focus}} may want the day's billing and its stock in one place. We have written up a sample setup for a bakery like that.
+
+      Roughly how many items do you bake on a normal day? We can send the example closest to your size.
+
+      Acme team
+  - variant_letter: B
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      Humne ek sample bakery ka setup likha hai jisme din ki billing aur stock ek hi jagah dikhte hain.
+
+      Aap roz lagbhag kitne items banate hain? Usi size ka example bhej denge.
+
+      Acme team
+  - variant_letter: C
+    persona: brand_team
+    language: en
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}} team,
+
+      This short walkthrough shows a sample bakery set up in Acme: acme.example/quick-demo
+
+      If it looks relevant to {{business_name}}, reply and we will answer any questions.
+
+      Acme team

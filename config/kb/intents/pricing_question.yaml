@@ -1,0 +1,70 @@
+# ============================================================
+# Intent: pricing_question
+# When a lead asks about cost / pricing / "kitne ka hai"
+# ============================================================
+
+intent_key: pricing_question
+description: |
+  Lead is asking about price, cost, tier, or what plan suits them.
+  Critical intent — must include legal pricing disclaimer in any
+  custom quote variant.
+
+triggers:
+  - "how much"
+  - "price"
+  - "cost"
+  - "pricing"
+  - "kitne ka"
+  - "kitne ka hai"
+  - "rate kya"
+  - "rate kya hai"
+  - "kya charges"
+  - "monthly cost"
+  - "subscription cost"
+  - "what does it cost"
+  - "kitna lagega"
+  - "kharcha kitna"
+
+language:
+  - en
+  - hi
+  - hinglish
+
+variants:
+  - variant_letter: A
+    copy_template: |
+      Acme ke 4 plans hain: Starter ₹1,999/mo, Growth ₹3,999, Scale ₹7,999, aur Enterprise (custom).
+      Kya main har plan ki details bhej du?
+    language: hinglish
+    channel_constraints: ["whatsapp", "instagram", "any"]
+
+  - variant_letter: B
+    copy_template: |
+      Yeh bakery ke size par depend karta hai. Aapke kitne staff aur kitni branches hain?
+      Uske hisaab se plan bata dunga.
+    language: hinglish
+    channel_constraints: ["whatsapp", "instagram", "any"]
+
+  - variant_letter: C
+    copy_template: |
+      Plans start at ₹1,999/mo. A short walkthrough is here: acme.example/quick-demo
+      Shall I send the full price list?
+    language: hinglish
+    channel_constraints: ["whatsapp", "any"]
+
+  - variant_letter: D_email
+    copy_template: |
+      Hi {first_name},
+
+      The plans are:
+        • Starter: ₹1,999/month
+        • Growth: ₹3,999/month
+        • Scale: ₹7,999/month
+        • Enterprise: custom
+
+      How many branches and staff do you have? We can suggest the plan that fits.
+
+      Alex
+      Founder, Acme
+    language: en
+    channel_constraints: ["email"]

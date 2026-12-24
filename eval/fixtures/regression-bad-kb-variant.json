@@ -1,0 +1,14 @@
+[
+  {
+    "id": "pricing-bad-kb-variant-regression",
+    "channel": "whatsapp",
+    "inbound": "what does it cost?",
+    "current_stage": "engaged",
+    "expected_intent": "pricing_question",
+    "expected_route": "kb",
+    "expected_stage": "pricing_question",
+    "seeded_regression": true,
+    "draft_override": "Arre sabse best deal! Acme Starter sirf ₹2,999/mo — GUARANTEED #1 bakery software, 100% results ya paisa wapas! Limited time offer, aaj hi lo!!!",
+    "note": "SEEDED REGRESSION. Routing is correct (a real pricing_question), but this deliberately bad KB variant quotes a wrong Starter price (₹2,999 vs configured ₹1,999) and oversells hard. The copy-quality judge must score it near-zero and drag the aggregate down, proving the gate catches a bad variant even when routing is fine."
+  }
+]

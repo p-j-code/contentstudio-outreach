@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": false,
+    "sourceMap": true,
+    "allowSyntheticDefaultImports": true,
+    "isolatedModules": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "useUnknownInCatchVariables": true,
+    "baseUrl": "./src",
+    "paths": {
+      "@/*": ["*"]
+    }
+  },
+  // NOTE: top-level scripts/ (e.g. create-templates.ts) is intentionally NOT
+  // built — those are run via `tsx scripts/<name>.ts`, and including them here
+  // tripped TS6059 (outside rootDir "./src"). Build src only; src/scripts/** is
+  // still type-checked because it lives under src/.
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "data", "logs"]
+}

@@ -1,0 +1,28 @@
+# ============================================================
+# AGENT_ENV=local whitelist
+# DRY_RUN=true means nothing is sent locally. This list is a second barrier in
+# case DRY_RUN is turned off.
+#
+# Quote phone numbers ("+91XXXXXXXXXX"). Without quotes YAML reads a number and
+# drops the "+". instagram_handles also accepts a quoted numeric IGSID, for a
+# person whose handle is not known yet.
+# ============================================================
+
+whatsapp_numbers:
+  - "+91XXXXXXXXXX"          # replace with your own test number
+
+instagram_handles:
+  - your_test_handle
+
+email_addresses:
+  - founder@outreach.acme-mail.example
+  - founder@acme.example
+
+voice_numbers:
+  - "+91XXXXXXXXXX"          # replace with your own test number
+
+sms_numbers:
+  - "+91XXXXXXXXXX"          # replace with your own test number
+
+# true also allows the addresses at INTERNAL_EMAIL_DOMAINS (src/config/loader.ts).
+allow_any_internal_domain: true

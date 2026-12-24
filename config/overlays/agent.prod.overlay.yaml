@@ -1,0 +1,15 @@
+# ============================================================
+# AGENT_ENV=prod overlay
+# No whitelist and no shadow mode. Startup refuses this environment unless
+# I_KNOW_THIS_IS_PROD=yes is set.
+# ============================================================
+
+volume:
+  daily_lead_intake_cap: 50
+  weekly_intake_cap: 280
+
+ai:
+  cost_ceiling_inr_per_day: 800
+
+shadow_mode: false
+daily_send_cap: 200                       # per-account limits in accounts.yaml also apply

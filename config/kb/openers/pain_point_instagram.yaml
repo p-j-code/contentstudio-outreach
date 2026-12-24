@@ -1,0 +1,20 @@
+template_family: pain_point_instagram
+description: >
+  Sample copy for an Instagram reply. One task and one open question.
+angle: pain_point
+applicable_when:
+  channel: instagram
+  required_enrichment: []
+variants:
+  - variant_letter: A
+    persona: brand_team
+    language: en
+    required_placeholders: [product_focus]
+    copy_template: |
+      Hi {{business_name}}, how do you keep track of the day's stock of {{product_focus}}?
+  - variant_letter: B
+    persona: brand_team
+    language: hinglish
+    required_placeholders: [business_name]
+    copy_template: |
+      Hi {{business_name}}, aap roz ka stock aur billing abhi kaise manage karte hain?
