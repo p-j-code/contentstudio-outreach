@@ -104,6 +104,11 @@ await test('every template writes its blanks as {{name}}', () => {
   }
   assert.deepEqual(wrong, []);
 });
+await test('no template has a "Subject:" line, which would be sent as part of the message', () => {
+  const dir = path.join(ROOT, 'config', 'kb', 'intents');
+  const wrong = readdirSync(dir).filter((f) => /^\s*(copy_template:\s*["']?)?subject\s*:/im.test(readFileSync(path.join(dir, f), 'utf8')));
+  assert.deepEqual(wrong, []);
+});
 await test('no code uses a template as a message without filling it in', () => {
   const files = readdirSync(path.join(ROOT, 'src'), { recursive: true }).filter((f) => f.endsWith('.ts'));
   const raw = files.filter((f) => /\bbody:\s*[\w.!?]*copy_template/.test(readFileSync(path.join(ROOT, 'src', f), 'utf8')));

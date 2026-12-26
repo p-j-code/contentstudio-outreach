@@ -38,8 +38,6 @@ variants:
 
   - variant_letter: B_email
     copy_template: |
-      Subject: Your cancellation request
-
       Hi {{first_name}},
 
       We have your request. A person will contact you today, or you can reach us at {{founder_whatsapp}}.

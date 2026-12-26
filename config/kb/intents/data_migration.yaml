@@ -28,8 +28,6 @@ variants:
 
   - variant_letter: B_email
     copy_template: |
-      Subject: Importing your data into Acme
-
       Hi {{first_name}},
 
       Here is how an import works:
