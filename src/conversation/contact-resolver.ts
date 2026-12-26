@@ -33,6 +33,7 @@ import { withBrand } from '../db/brand-scope.js';
 // so importing this module's pure helpers — or the migration's re-exported
 // extractor — does NOT pull the BullMQ/ioredis layer into unit-test graphs.
 import type { InboundMessage, ChannelKind } from '../engagement/types.js';
+import { PROVISIONAL_NAME_PREFIX } from './template-vars.js';
 
 const log = createLogger('contact-resolver');
 
@@ -144,7 +145,7 @@ export async function resolveContactAndLead(
     lead = await Lead.create({
       brand,
       source: 'manual',
-      business_name: `Unknown (${msg.from})`,
+      business_name: `${PROVISIONAL_NAME_PREFIX}${msg.from})`,
       channels: channelsFromIdentifier(id),
       pipeline_stage: 'touched',
       deal_weight: 10,

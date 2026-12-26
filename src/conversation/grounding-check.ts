@@ -28,6 +28,7 @@ import { defaultBrand } from '../config/brand.js';
 import { getAllIntents } from './kb-matcher.js';
 import { runPriceGuard } from './price-guard.js';
 import { escapeMarkdownLegacy } from '../telegram/escape.js';
+import { unfilledBlanks } from './template-vars.js';
 
 const log = createLogger('grounding-check');
 
@@ -72,6 +73,8 @@ export interface DraftSafetyResult {
   flag_count: number;
   unsupported_claims: string[];
   price_mismatches: string[];
+  /** Blanks such as {{first_name}} that nothing filled in. */
+  unfilled_blanks: string[];
   /** Number of feature claims actually grounding-checked (excludes price/thin claims). */
   claims_checked: number;
   ai_cost_inr: number;
@@ -91,6 +94,7 @@ export async function evaluateDraftSafety(input: DraftSafetyInput): Promise<Draf
 
   // price-guard runs for every draft — deterministic, free, catches stale prices.
   const price_mismatches = safe(() => runPriceGuard(input.body, brand), [] as string[]);
+  const unfilled_blanks = unfilledBlanks(input.body);
 
   let unsupported_claims: string[] = [];
   let claims_checked = 0;
@@ -119,12 +123,13 @@ export async function evaluateDraftSafety(input: DraftSafetyInput): Promise<Draf
     claims_checked = checked.checked;
   }
 
-  const flag_count = unsupported_claims.length + price_mismatches.length;
+  const flag_count = unsupported_claims.length + price_mismatches.length + unfilled_blanks.length;
   return {
     flagged: flag_count > 0,
     flag_count,
     unsupported_claims,
     price_mismatches,
+    unfilled_blanks,
     claims_checked,
     ai_cost_inr,
   };
@@ -150,7 +155,8 @@ export function forcedReviewMode(
 export function buildHallucinationAlert(
   businessName: string,
   variantLabel: string,
-  safety: Pick<DraftSafetyResult, 'unsupported_claims' | 'price_mismatches'>,
+  safety: Pick<DraftSafetyResult, 'unsupported_claims' | 'price_mismatches'> &
+    Partial<Pick<DraftSafetyResult, 'unfilled_blanks'>>,
 ): string {
   const lines: string[] = [
     `⚠️ *Draft flagged — grounding / price check*`,
@@ -161,6 +167,10 @@ export function buildHallucinationAlert(
   if (safety.price_mismatches.length > 0) {
     lines.push(``, `*Price mismatch:*`);
     for (const p of safety.price_mismatches) lines.push(`• ${escapeMarkdownLegacy(p)}`);
+  }
+  if (safety.unfilled_blanks?.length) {
+    lines.push(``, `*Blanks to fill in by hand:*`);
+    for (const b of safety.unfilled_blanks) lines.push(`• ${escapeMarkdownLegacy(b)}`);
   }
   if (safety.unsupported_claims.length > 0) {
     lines.push(``, `*Unsupported claims:*`);

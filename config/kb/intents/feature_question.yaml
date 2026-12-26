@@ -25,7 +25,7 @@ variants:
   - variant_letter: B_email
     language: hinglish
     copy_template: |
-      Hi {first_name},
+      Hi {{first_name}},
 
       Acme has four modules: billing, inventory, custom orders and an online store.
 

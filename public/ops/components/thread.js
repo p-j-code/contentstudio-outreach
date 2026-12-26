@@ -152,6 +152,7 @@ function Message({ message: m, onChanged, onError, onReply }) {
           title=${[
             ...(m.hallucination_detail?.unsupported_claims ?? []),
             ...(m.hallucination_detail?.price_mismatches ?? []),
+            ...(m.hallucination_detail?.unfilled_blanks ?? []).map((b) => `${b} is not filled in`),
           ].join(' | ')}
           >⚠ ${m.hallucination_flags} flag${m.hallucination_flags > 1 ? 's' : ''}<//
         >`}

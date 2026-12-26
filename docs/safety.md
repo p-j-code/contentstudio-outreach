@@ -37,6 +37,14 @@ A message must pass all of these. Any one of them can stop it.
 5. The daily limits for the environment, the channel and the sending account are not used up.
 6. The channel adapter's own rules, such as opt-in and the 24-hour window on WhatsApp.
 
+## Checks on every draft
+
+These run when the agent has written a reply. If one of them finds something, a person has to approve the draft, even if that kind of reply is set to `auto`.
+
+- A price that is not in the price list, or a discount.
+- In a reply written by AI, a claim that is not in your documents.
+- A blank that nothing filled in, such as `{{founder_whatsapp}}`. Fill it in before you approve.
+
 ## What is sent without its own approval
 
 Once a meeting is booked, the agent sends the confirmation and up to two reminders without asking again. The other checks above still apply. A person books the meeting by tapping a time slot in Telegram. If you turn voice calls on, the voice agent can book one too.

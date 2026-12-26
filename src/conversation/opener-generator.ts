@@ -26,6 +26,7 @@ import { sampleBeta } from '../learning/bandit.js';
 import { createLogger } from '../utils/logger.js';
 import { defaultBrand } from '../config/brand.js';
 import { withBrand } from '../db/brand-scope.js';
+import { renderTemplate } from './template-vars.js';
 
 const log = createLogger('opener-gen');
 
@@ -382,10 +383,6 @@ function isApplicable(
     if (!enrichment[field]) return false;
   }
   return true;
-}
-
-function renderTemplate(template: string, enrichment: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => enrichment[key] ?? `{{${key}}}`);
 }
 
 interface CriticismResult {

@@ -46,7 +46,7 @@ variants:
 
   - variant_letter: C_email
     copy_template: |
-      Hi {first_name},
+      Hi {{first_name}},
 
       Here are two ways to see Acme:
 

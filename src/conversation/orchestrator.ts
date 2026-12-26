@@ -63,6 +63,7 @@ import { envelopeFromInboundRaw, nextReferences, readEnvelope, replySubject } fr
 import { withBrand } from '../db/brand-scope.js';
 import { isAgentSendHeld } from '../manual/ownership-state.js';
 import { detectDiscountLanguage } from './price-guard.js';
+import { leadTemplateVars, PROVISIONAL_NAME_PREFIX, renderTemplate } from './template-vars.js';
 
 const log = createLogger('orchestrator');
 
@@ -589,7 +590,7 @@ export async function handleInbound(
       conversation,
       replying_to: inboundDoc._id as Types.ObjectId,
       account_id: accountId,
-      body: kbMatch.variant.copy_template,
+      body: renderTemplate(kbMatch.variant.copy_template, leadTemplateVars(lead)),
       channel: msg.channel,
       source: 'kb',
       intent: kbMatch.intent.intent_key,
@@ -663,7 +664,7 @@ export async function handleInbound(
         conversation,
         replying_to: inboundDoc._id as Types.ObjectId,
       account_id: accountId,
-        body: semMatch.variant.copy_template,
+        body: renderTemplate(semMatch.variant.copy_template, leadTemplateVars(lead)),
         channel: msg.channel,
         source: 'kb',
         intent: semMatch.intent.intent_key,
@@ -1210,7 +1211,7 @@ async function createDraftAndRoute(r: DraftRouting): Promise<DraftRouteResult> {
   // claim-extraction only fires for AI drafts (KB/cache/semantic are vetted copy).
   let effectiveMode = mode;
   let hallucinationFlags = 0;
-  let hallucinationCheck: { checked_at: Date; unsupported_claims: string[]; price_mismatches: string[] } | undefined;
+  let hallucinationCheck: { checked_at: Date; unsupported_claims: string[]; price_mismatches: string[]; unfilled_blanks: string[] } | undefined;
   // evaluateDraftSafety's Haiku claim-extraction (source:'ai'
   // only — see grounding-check.ts) spends real money that was previously
   // computed and then discarded: Message.ai_cost_inr only ever carried r.ai_cost_inr
@@ -1238,6 +1239,7 @@ async function createDraftAndRoute(r: DraftRouting): Promise<DraftRouteResult> {
         checked_at: new Date(),
         unsupported_claims: safety.unsupported_claims,
         price_mismatches: safety.price_mismatches,
+        unfilled_blanks: safety.unfilled_blanks,
       };
       effectiveMode = forcedReviewMode(mode, safety);
       log.warn(
@@ -1247,6 +1249,7 @@ async function createDraftAndRoute(r: DraftRouting): Promise<DraftRouteResult> {
           flags: hallucinationFlags,
           unsupported: safety.unsupported_claims,
           price_mismatches: safety.price_mismatches,
+          unfilled_blanks: safety.unfilled_blanks,
           was_mode: mode,
         },
         'Grounding/price guard flagged draft — forcing review',
@@ -2842,7 +2845,6 @@ async function escalateToManual(
 // ============================================================
 // Soft-match proposal (operator-confirmed, never auto-merge)
 // ============================================================
-const PROVISIONAL_NAME_PREFIX = 'Unknown (';
 
 // Pure text builder — split out so the escaping can be unit-tested. claimedPerson
 // / claimedBusiness are AI-extracted from lead-authored inbound text (an

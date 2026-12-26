@@ -102,6 +102,7 @@ import { runPriceGuard } from '../conversation/price-guard.js';
 import { aiClient } from '../conversation/ai-client.js';
 import { sendApprovalCard } from '../conversation/orchestrator.js';
 import type { ChannelKind } from '../engagement/types.js';
+import { leadTemplateVars, renderTemplate } from '../conversation/template-vars.js';
 
 const log = createLogger('onboarding:expansion-nudge');
 
@@ -226,19 +227,6 @@ async function resolveExpansionNudgeChannel(
   return null;
 }
 
-/** {{placeholder}} interpolation — mirrors workflow-runner.ts's
- *  renderTemplate (unresolved keys left as literal `{{key}}` text; this draft
- *  is always approval:review, an operator inspects/fills the rest). */
-function renderTemplate(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? `{{${key}}}`);
-}
-
-function leadFirstName(lead: LeadHydrated): string {
-  const ownerName = (lead as unknown as { owner_name?: string }).owner_name;
-  if (ownerName) return ownerName.split(/\s+/)[0]!;
-  return lead.business_name ?? 'there';
-}
-
 export interface ExpansionNudgeDraft {
   body: string;
   variant_label: string;
@@ -268,12 +256,8 @@ export async function draftExpansionNudgeMessage(
     });
     const variant = compatible[0];
     if (variant) {
-      const vars: Record<string, string> = {
-        first_name: leadFirstName(lead),
-        business_name: lead.business_name ?? 'your business',
-      };
       return {
-        body: renderTemplate(variant.copy_template, vars),
+        body: renderTemplate(variant.copy_template, leadTemplateVars(lead)),
         variant_label: `KB:${kbIntentKey}/${variant.variant_letter}`,
         source: 'kb',
         kb_intent_key: kbIntentKey,

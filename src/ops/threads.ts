@@ -81,7 +81,7 @@ export interface OpsThreadMessage {
   ai_cost_inr: number | null;
   sentiment: { label: string | null; confidence: number | null } | null;
   hallucination_flags: number;
-  hallucination_detail: { unsupported_claims: string[]; price_mismatches: string[] } | null;
+  hallucination_detail: { unsupported_claims: string[]; price_mismatches: string[]; unfilled_blanks: string[] } | null;
   provider_message_id: string | null;
   rfc_message_id: string | null;
   in_reply_to: string | null;
@@ -291,7 +291,7 @@ export async function getThread(
     const approval = (row as { approval?: { status?: string; mode?: string; original_draft?: string } }).approval;
     const sentiment = (row as { sentiment?: { label?: string; confidence?: number } }).sentiment;
     const check = (row as {
-      hallucination_check?: { unsupported_claims?: string[]; price_mismatches?: string[] };
+      hallucination_check?: { unsupported_claims?: string[]; price_mismatches?: string[]; unfilled_blanks?: string[] };
     }).hallucination_check;
     const attempt = attemptByMessage.get(String(row._id));
     const status = approval?.status ?? null;
@@ -326,6 +326,7 @@ export async function getThread(
         ? {
             unsupported_claims: check.unsupported_claims ?? [],
             price_mismatches: check.price_mismatches ?? [],
+            unfilled_blanks: check.unfilled_blanks ?? [],
           }
         : null,
       provider_message_id: (row as { provider_message_id?: string }).provider_message_id ?? null,

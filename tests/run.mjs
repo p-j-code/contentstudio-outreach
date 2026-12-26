@@ -26,7 +26,7 @@ const WORKERS = Number(process.env.TEST_WORKERS ?? Math.max(1, Math.min(6, avail
 const SAFETY = [
   'suppression', 'unsub', 'whitelist', 'draft-status-gate', 'approval-timeout-sweep', 'fail-closed-secrets',
   'send-counter', 'send-retry-safety', 'channel-caps', 'compliance-gates', 'canary-email-send', 'dispatch-hardening',
-  'env-guard', 'review-gate', 'inbound-pause', 'consent', 'safe-defaults', 'content-posted',
+  'env-guard', 'review-gate', 'inbound-pause', 'consent', 'safe-defaults', 'content-posted', 'template-blanks',
 ];
 
 const [group = 'all', filter = ''] = process.argv.slice(2);

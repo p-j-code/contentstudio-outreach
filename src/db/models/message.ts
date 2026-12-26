@@ -70,6 +70,7 @@ const MessageSchema = new Schema(
       checked_at: Date,
       unsupported_claims: { type: [String], default: undefined },
       price_mismatches: { type: [String], default: undefined },
+      unfilled_blanks: { type: [String], default: undefined },
     },
     /** stamped by `/shadow sent <draft_id>` when the operator
      *  confirms they manually sent a draft that guardSend held in shadow.

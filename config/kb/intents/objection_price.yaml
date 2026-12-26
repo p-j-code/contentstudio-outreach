@@ -32,7 +32,7 @@ variants:
   - variant_letter: C_email
     language: hinglish
     copy_template: |
-      Hi {first_name},
+      Hi {{first_name}},
 
       That is a fair point. The Starter tier (₹1,999/mo) covers billing and inventory, and you can stay on it as long as you like.
 

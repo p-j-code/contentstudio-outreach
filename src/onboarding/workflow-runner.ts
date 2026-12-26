@@ -98,6 +98,7 @@ import { guardedEmailRecipient } from '../engagement/email-suppression.js';
 import { resolveConversationId } from '../outreach/demo-reminder-runner.js';
 import { getIntent } from '../conversation/kb-matcher.js';
 import { aiClient } from '../conversation/ai-client.js';
+import { leadTemplateVars, renderTemplate } from '../conversation/template-vars.js';
 
 const log = createLogger('onboarding:workflow-runner');
 
@@ -522,20 +523,6 @@ interface MilestoneDraft {
   source: 'kb' | 'ai';
 }
 
-/** {{placeholder}} interpolation — unresolved keys are left as literal
- *  `{{key}}` text (mirrors opener-generator.ts's renderTemplate) since this
- *  draft is always approval:review — an operator inspects/fills the rest
- *  before anything sends. */
-function renderTemplate(template: string, vars: Record<string, string>): string {
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key) => vars[key] ?? `{{${key}}}`);
-}
-
-function leadFirstName(lead: LeadHydrated): string {
-  const ownerName = (lead as unknown as { owner_name?: string }).owner_name;
-  if (ownerName) return ownerName.split(/\s+/)[0]!;
-  return lead.business_name ?? 'there';
-}
-
 /** KB variants intended for a specific pricing tier aren't gated by any field
  *  in the KbVariant shape (there's no tier metadata on a variant) — since this
  *  phase treats every lead as default/Growth tier (tier_overrides is phase
@@ -568,12 +555,8 @@ export async function draftMilestoneMessage(
       });
       const variant = compatible[0];
       if (variant) {
-        const vars: Record<string, string> = {
-          first_name: leadFirstName(lead),
-          business_name: lead.business_name ?? 'your business',
-        };
         return {
-          body: renderTemplate(variant.copy_template, vars),
+          body: renderTemplate(variant.copy_template, leadTemplateVars(lead)),
           variant_label: `KB:${milestone.kb_intent}/${variant.variant_letter}`,
           source: 'kb',
         };

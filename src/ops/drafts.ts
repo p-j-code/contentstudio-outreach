@@ -20,6 +20,7 @@
  */
 
 import { Types } from 'mongoose';
+import { Lead } from '../db/models/lead.js';
 import { Message } from '../db/models/message.js';
 import { withBrand } from '../db/brand-scope.js';
 import { dispatchApprovedDraft } from '../conversation/orchestrator.js';
@@ -319,7 +320,8 @@ export async function regenerateDraft(
     }
     regenerated = await regenerateForPersona(source, persona);
   } else {
-    regenerated = await regenerateForRedraft(source);
+    const lead = await Lead.findOne(withBrand(brand, { _id: draft.lead_id })).select('owner_name business_name').lean();
+    regenerated = await regenerateForRedraft(source, lead);
   }
 
   // Preserve the ORIGINAL agent draft exactly as an edit would — a regenerate

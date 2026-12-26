@@ -342,7 +342,10 @@ export function registerApprovalHandlers(tg: Telegraf): void {
           break;
         }
         try {
-          const regenerated = await regenerateForRedraft(draft);
+          const lead = await Lead.findOne(withBrand(draft.brand ?? defaultBrand(), { _id: draft.lead_id }))
+            .select('owner_name business_name')
+            .lean();
+          const regenerated = await regenerateForRedraft(draft, lead);
           draft.body = regenerated.body;
           draft.variant_label = regenerated.variant_label;
           draft.ai_cost_inr = (draft.ai_cost_inr ?? 0) + regenerated.ai_cost_inr;

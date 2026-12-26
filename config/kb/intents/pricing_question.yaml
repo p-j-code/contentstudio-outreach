@@ -54,7 +54,7 @@ variants:
 
   - variant_letter: D_email
     copy_template: |
-      Hi {first_name},
+      Hi {{first_name}},
 
       The plans are:
         • Starter: ₹1,999/month

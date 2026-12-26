@@ -25,6 +25,7 @@ import { config } from '../config/loader.js';
 import { getIntent } from './kb-matcher.js';
 import { parseVariantLabelForStage } from './approval-autoflip.js';
 import { aiClient } from './ai-client.js';
+import { leadTemplateVars, renderTemplate, type NamedLead } from './template-vars.js';
 
 const log = createLogger('draft-regenerator');
 
@@ -102,8 +103,12 @@ function pickAlternateKbVariant(
   return compatible.find((v) => v.variant_letter !== excludeLetter);
 }
 
-/** Redraft: cheap KB-variant swap when one exists, else an AI "different angle" rewrite. */
-export async function regenerateForRedraft(draft: RegenerationSourceDraft): Promise<RegeneratedDraft> {
+/** Redraft: cheap KB-variant swap when one exists, else an AI "different angle" rewrite.
+ *  `lead` fills the blanks in the swapped-in template. */
+export async function regenerateForRedraft(
+  draft: RegenerationSourceDraft,
+  lead: NamedLead | null | undefined,
+): Promise<RegeneratedDraft> {
   const brand = draft.brand ?? defaultBrand();
   const label = draft.variant_label ?? '';
   const kbMatch = label.match(KB_VARIANT_RE);
@@ -119,7 +124,7 @@ export async function regenerateForRedraft(draft: RegenerationSourceDraft): Prom
         'Redraft: swapped to an alternate KB variant (free, no AI call)',
       );
       return {
-        body: alt.copy_template,
+        body: renderTemplate(alt.copy_template, leadTemplateVars(lead ?? {})),
         variant_label: `${tier}:${intentKey}/${alt.variant_letter}`,
         ai_cost_inr: 0,
       };
